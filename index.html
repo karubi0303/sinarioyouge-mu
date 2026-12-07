@@ -192,15 +192,24 @@
       .home-stage {
         position: relative; flex: 1; min-height: 0;
         display: flex; align-items: flex-end; justify-content: center;
+        /* The stage is the figure's measuring frame: the home figure is
+           sized in container units (cqw/cqh) against this box, so its
+           height can never exceed the space actually left above the
+           info panel — on short screens the old dvh/vw sizing let the
+           figure outgrow the stage and pushed the head off-screen. */
+        container-type: size;
       }
       .home-figure-box { position: relative; }
+      /* Fallback for browsers without container units: the inline width
+         set from JS is dropped there, and this dvh cap takes over. */
+      #home-figure .char-sway { width: min(88vw, 42dvh); }
       .contact-shadow {
-        position: absolute; bottom: -4px; left: 50%;
-        width: 64%; height: 24px;
+        position: absolute; bottom: 1px; left: 50%;
+        width: 58%; height: 22px;
         transform: translateX(-50%);
         border-radius: 50%;
-        background: rgba(0,0,0,0.5);
-        filter: blur(8px);
+        background: rgba(0,0,0,0.55);
+        filter: blur(7px);
       }
       .floor-glow {
         position: absolute; bottom: -8px; left: 50%;
@@ -1033,7 +1042,7 @@
         }
         $("home-glow").style.background =
           "radial-gradient(ellipse at center, " + theme.accent + "40, transparent 70%)";
-        $("home-figure").innerHTML = figureButtonHTML(character, "min(92vw, 56dvh)");
+        $("home-figure").innerHTML = figureButtonHTML(character, "min(92cqw, 64cqh)");
         $("home-name").textContent = character.name;
         $("home-tags").innerHTML = tagsHTML(character, theme, true);
         $("home-lv").textContent = "好感度 Lv." + level;
