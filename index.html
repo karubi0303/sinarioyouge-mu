@@ -390,7 +390,8 @@
       .civ-frame.variant-plain .inner { border-radius: 8px; }
 
       /* ---------- Character detail ---------- */
-      .detail-screen { position: relative; display: flex; flex-direction: column; }
+      .detail-screen { position: relative; display: flex; flex-direction: column; overflow-y: auto; }
+      .detail-screen > * { flex-shrink: 0; }
       .detail-head {
         display: flex; align-items: center; justify-content: space-between;
         padding: 0.5rem 8rem 0.5rem 0.5rem;
@@ -426,7 +427,7 @@
         font-family: var(--font-game); font-size: 0.875rem; font-weight: 700;
         min-height: 2.25rem;
       }
-      .scenario-scroll { margin-top: 0.75rem; flex: 1; min-height: 0; overflow-y: auto; padding: 0 1rem 1rem; }
+      .scenario-scroll { margin-top: 0.75rem; padding: 0 1rem 1rem; }
       .scenario-scroll .sec-title {
         font-family: var(--font-game); margin: 0 0 0.5rem;
         font-size: 0.875rem; font-weight: 700; color: var(--dim);
