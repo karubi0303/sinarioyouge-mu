@@ -634,6 +634,22 @@
         display:flex; align-items:center; justify-content:center; gap:0.5rem;
       }
       .summon-btn:disabled { opacity:0.5; box-shadow:none; cursor:default; }
+      .summon-btn.multi {
+        background: linear-gradient(160deg,#3a2c1c,#241a10); color:#f5d67a; border:1.5px solid #e3a93d;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      }
+      /* ---------- 10連 result grid ---------- */
+      .multi-results { position:relative; z-index:2; width:100%; }
+      .multi-results.pop { animation: item-pop 600ms cubic-bezier(.2,1.6,.4,1); }
+      .multi-results .m-title { margin:0 0 0.6rem; font-family:var(--font-game); font-size:0.95rem; font-weight:800; color:#f5d67a; }
+      .multi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0.45rem; }
+      .multi-cell { border-radius:0.7rem; border:1px solid var(--border); background:rgba(0,0,0,0.35); padding:0.4rem 0.1rem 0.35rem; text-align:center; }
+      .multi-cell.rare { border-color:#f5d67a; box-shadow:0 0 10px rgba(227,169,61,0.45); }
+      .multi-cell .m-art { width:44px; height:44px; margin:0 auto; }
+      .multi-cell .m-art svg { width:100%; height:100%; display:block; }
+      .multi-cell .m-art img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+      .multi-cell .m-label { display:block; margin-top:3px; font-size:0.56rem; line-height:1.35; color:var(--dim); }
+      .multi-cell .m-label b { display:block; font-size:0.62rem; color:var(--text); font-family:var(--font-game); }
       .gacha-note { margin:0; font-size:0.75rem; color:var(--dim); text-align:center; line-height:1.7; }
       .item-gallery { width:100%; }
       .item-gallery .g-title { margin:0 0 0.5rem; font-family:var(--font-game); font-size:0.82rem; font-weight:800; color:var(--dim); text-align:center; }
@@ -641,6 +657,31 @@
       .item-gallery .cell { border-radius:0.7rem; border:1px solid var(--border); background:rgba(0,0,0,0.3); padding:0.35rem 0.15rem 0.3rem; text-align:center; }
       .item-gallery .cell svg { width:34px; height:34px; }
       .item-gallery .cell span { display:block; margin-top:2px; font-size:0.58rem; line-height:1.3; color:var(--dim); }
+      /* ---------- Shards （欠片） ---------- */
+      .shard-art { width:118px; height:118px; filter: drop-shadow(0 10px 22px rgba(0,0,0,0.55)); }
+      .shard-art svg { width:100%; height:100%; display:block; }
+      .shard-panel { width:100%; }
+      .shard-panel .g-title { margin:0 0 0.5rem; font-family:var(--font-game); font-size:0.82rem; font-weight:800; color:var(--dim); text-align:center; }
+      .shard-empty { margin:0; font-size:0.75rem; color:var(--dim); text-align:center; line-height:1.7; }
+      .shard-row {
+        display:flex; align-items:center; gap:0.7rem; border-radius:0.8rem; border:1px solid var(--border);
+        background:rgba(0,0,0,0.3); padding:0.55rem 0.7rem; margin-top:0.45rem; text-align:left;
+      }
+      .shard-row .shard-mini { width:46px; height:46px; flex-shrink:0; }
+      .shard-row .shard-mini svg { width:100%; height:100%; display:block; }
+      .shard-row .shard-meta { flex:1; min-width:0; }
+      .shard-row .shard-name { margin:0; font-family:var(--font-game); font-size:0.85rem; font-weight:800; }
+      .shard-row .shard-count { margin:2px 0 0; font-size:0.75rem; color:var(--dim); }
+      .shard-bar { display:block; margin-top:5px; height:6px; border-radius:999px; background:rgba(255,255,255,0.12); overflow:hidden; }
+      .shard-bar > span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#9adcf0,#3fd8f7); }
+      .shard-summon-btn {
+        flex-shrink:0; border-radius:999px; padding:0.5rem 0.9rem; min-height:2.5rem;
+        font-family:var(--font-game); font-size:0.82rem; font-weight:800;
+        background: linear-gradient(160deg,#e3a93d,#b97e1e); color:#2a1a05; border:1.5px solid #f5d67a;
+      }
+      .shard-summon-btn:disabled { opacity:0.45; cursor:default; }
+      .summon-face { width:118px; height:118px; border-radius:50%; overflow:hidden; border:2px solid #f5d67a; box-shadow:0 0 24px rgba(227,169,61,0.55); }
+      .summon-face img { width:100%; height:100%; object-fit:cover; display:block; }
       /* ---------- Unlock modal ---------- */
       .unlock-panel { width:100%; max-width:22rem; border-radius:1rem; border:1.5px solid #e3a93d; background:var(--surface); padding:1.4rem 1.25rem; text-align:center; box-shadow: 0 0 30px rgba(227,169,61,0.35), inset 0 1px 0 rgba(227,169,61,0.3); }
       .unlock-panel .u-kicker { margin:0; font-family:var(--font-game); font-size:0.72rem; font-weight:800; letter-spacing:0.2em; color:var(--accent); }
@@ -759,7 +800,7 @@
         <section id="screen-gacha" class="screen gacha-screen" aria-label="ガチャ（召喚）" hidden>
           <div class="gacha-inner">
             <p class="gacha-title">召喚ガチャ</p>
-            <p class="gacha-sub">愛の結晶を触媒にして、贈り物を呼び出す召喚。<br />出てくるのは好感度アイテム。見た目はその時々で変わる。</p>
+            <p class="gacha-sub">愛の結晶を触媒にして、贈り物や欠片を呼び出す召喚。<br />ごく稀に、まだ見ぬ仲間がそのまま姿を現すこともある。</p>
             <div class="gacha-wallet">
               <span class="wallet-pill crystal" id="gacha-crystal"></span>
               <span class="wallet-pill" id="gacha-items"></span>
@@ -775,10 +816,15 @@
               <div id="summon-result"></div>
             </div>
             <button type="button" class="summon-btn" id="summon-btn"></button>
-            <p class="gacha-note">好感度アイテムは見た目が違っても、すべて同じ「好感度アイテム」として所持品に累積される。<br />キャラ画面で贈ると、その子の好感度が上がる。</p>
+            <button type="button" class="summon-btn multi" id="summon-btn-10"></button>
+            <p class="gacha-note">排出確率：好感度アイテム 70% ／ 欠片 29.5% ／ 未所持キャラの直接召喚 0.5%<br />好感度アイテムは見た目が違っても、すべて同じ「好感度アイテム」として所持品に累積される。キャラ画面で贈ると、その子の好感度が上がる。<br />欠片は、未所持の子なら100個で召喚でき、所持済みの子なら出た瞬間に好感度へ変換される（欠片1個＝好感度+12）。</p>
             <div class="item-gallery">
               <p class="g-title">排出される見た目（全10種）</p>
               <div class="grid" id="item-gallery"></div>
+            </div>
+            <div class="shard-panel">
+              <p class="g-title">欠片の進捗</p>
+              <div id="shard-progress"></div>
             </div>
           </div>
         </section>
@@ -987,8 +1033,8 @@
             }
           ],
           guideText:
-            "案内する。ここは召喚士のホーム。中央のノアをタップすると、いちゃいちゃの触媒『愛の結晶』が貯まる。結晶5個で下のタブのガチャが回せて、好感度アイテムが出る。それをキャラ画面で贈ると好感度が上がり、シナリオが解放される。話しかけるだけでは好感度は上がらない。……タップ、待ってる。",
-          pointText: "下のタブからガチャへ行ける。結晶5個で1回。",
+            "案内する。ここは召喚士のホーム。中央のノアをタップすると、いちゃいちゃの触媒『愛の結晶』が貯まる。結晶10個で下のタブのガチャが回せて、好感度アイテムや欠片が出る。アイテムをキャラ画面で贈るか、所持済みの子の欠片が出れば、好感度が上がり、シナリオが解放される。話しかけるだけでは好感度は上がらない。……タップ、待ってる。",
+          pointText: "下のタブからガチャへ行ける。結晶10個で1回、100個で10連もできる。",
           errorLine: "……通信が不安定。もう一度触って。"
         }
       ];
@@ -996,8 +1042,26 @@
       // -------------------------------------------------------------------
       // Clicker / gacha tuning
       // -------------------------------------------------------------------
-      var GACHA_COST = 5; // crystals per pull
+      var GACHA_COST = 10; // crystals per pull
+      var MULTI_PULL_COUNT = 10; // the 10連 pull: MULTI_PULL_COUNT pulls at once
       var AFFECTION_PER_ITEM = 10; // affection gained per gifted item
+
+      // Gacha outcome rates: affection item 70% / character shard 29.5% /
+      // direct summon of an unowned character 0.5%. When no unowned
+      // character exists, the direct-summon slot falls back to a shard;
+      // when no shard target exists either, it falls back to an item.
+      var RATE_ITEM = 0.7;
+      var RATE_SHARD = 0.295;
+      var RATE_DIRECT = 0.005;
+      // Shards drop in bundles of 1–4: 1×40% / 2×30% / 3×20% / 4×10%.
+      var SHARD_BUNDLES = [
+        { count: 1, weight: 0.4 },
+        { count: 2, weight: 0.3 },
+        { count: 3, weight: 0.2 },
+        { count: 4, weight: 0.1 }
+      ];
+      var SHARDS_TO_SUMMON = 100; // shards of one unowned character = summon
+      var AFFECTION_PER_SHARD = 12; // owned char's shards convert at once
 
       // -------------------------------------------------------------------
       // Gacha item appearances (10). The look is presentation only: every
@@ -1018,6 +1082,37 @@
       ];
       function gemIcon(size) {
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8fab" stroke="#e7548a" stroke-width="1.2" d="M12 2 20 9l-8 13L4 9z"/><path fill="#ffc2d6" d="M12 2 16 9l-4 13L8 9z" opacity="0.75"/><path fill="none" stroke="#e7548a" stroke-width="1" d="M4 9h16M12 2 8 9l4 13 4-13z"/></svg>';
+      }
+      // A character shard: a jagged glass fragment with the character's
+      // face showing through it. The face image is clipped to the shard
+      // outline; a pale glass wash, edge stroke and facet lines sell the
+      // "broken glass" look. clipPath ids must be unique per instance.
+      var shardSvgSeq = 0;
+      function shardSVG(character) {
+        shardSvgSeq += 1;
+        var clipId = "shard-clip-" + shardSvgSeq;
+        var gradId = "shard-grad-" + shardSvgSeq;
+        var theme = themeFor(character);
+        return (
+          '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+          "<defs>" +
+          '<clipPath id="' + clipId + '"><polygon points="50,3 80,16 95,44 84,78 58,97 26,90 6,58 14,24"/></clipPath>' +
+          '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#dff6ff" stop-opacity="0.95"/>' +
+          '<stop offset="0.55" stop-color="#9adcf0" stop-opacity="0.75"/>' +
+          '<stop offset="1" stop-color="' + theme.accent + '" stop-opacity="0.85"/>' +
+          "</linearGradient>" +
+          "</defs>" +
+          '<polygon points="50,3 80,16 95,44 84,78 58,97 26,90 6,58 14,24" fill="url(#' + gradId + ')"/>' +
+          '<g clip-path="url(#' + clipId + ')">' +
+          '<image href="' + character.faceIcon + '" x="14" y="10" width="72" height="72" preserveAspectRatio="xMidYMid slice" opacity="0.92"/>' +
+          '<polygon points="50,3 84,78 26,90" fill="#ffffff" opacity="0.10"/>' +
+          '<polygon points="14,24 50,3 58,97 26,90" fill="#ffffff" opacity="0.13"/>' +
+          "</g>" +
+          '<polygon points="50,3 80,16 95,44 84,78 58,97 26,90 6,58 14,24" fill="none" stroke="#eafaff" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<path d="M50 3 44 40 84 78M44 40 6 58M44 40 58 97" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.55"/>' +
+          "</svg>"
+        );
       }
       function giftIcon(size) {
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
@@ -1082,7 +1177,12 @@
       var STORE_KEY = "kiyarasinariogemu-single-v1";
       function defaultState() {
         return {
-          progress: { navi: { affection: 0, favorite: true } },
+          // progress[id].owned marks a summoned character. ノア is the
+          // starting character; future characters begin unowned and join
+          // via direct summon or 100 shards.
+          progress: { navi: { affection: 0, favorite: true, owned: true } },
+          // shards[id] = accumulated shards of an unowned character.
+          shards: {},
           crystals: 0,
           affectionItems: 0,
           guideSeen: false,
@@ -1102,8 +1202,20 @@
                   if (p && typeof p.affection === "number") {
                     state.progress[id] = {
                       affection: Math.max(0, Math.floor(p.affection)),
-                      favorite: p.favorite === true
+                      favorite: p.favorite === true,
+                      // Saves from before the shard system have no owned
+                      // flag: any character with progress was playable,
+                      // so treat her as owned.
+                      owned: p.owned !== false
                     };
+                  }
+                });
+              }
+              if (data.shards && typeof data.shards === "object") {
+                Object.keys(data.shards).forEach(function (id) {
+                  var n = data.shards[id];
+                  if (typeof n === "number" && n > 0) {
+                    state.shards[id] = Math.floor(n);
                   }
                 });
               }
@@ -1133,10 +1245,27 @@
       function progressFor(charId) {
         var p = state.progress[charId];
         if (!p) {
-          p = { affection: 0, favorite: charId === "navi" };
+          p = { affection: 0, favorite: charId === "navi", owned: charId === "navi" };
           state.progress[charId] = p;
         }
         return p;
+      }
+      // Ownership helpers. isOwned never creates a progress entry, so
+      // merely rendering an unowned character does not summon her.
+      function isOwned(charId) {
+        var p = state.progress[charId];
+        return Boolean(p && p.owned);
+      }
+      function ownCharacter(charId) {
+        var p = progressFor(charId);
+        p.owned = true;
+        return characterById(charId);
+      }
+      function unownedCharacters() {
+        return CHARACTERS.filter(function (c) { return !isOwned(c.id); });
+      }
+      function shardCount(charId) {
+        return state.shards[charId] || 0;
       }
 
       // -------------------------------------------------------------------
@@ -1296,14 +1425,18 @@
       var filterMode = "all";
       var filterPanelOpen = false;
       var openScenario = null;
-      var gachaResult = null; // GACHA_ITEMS entry from the last pull
+      var gachaResult = null; // last single pull: { kind: "item"|"shard"|"summon", ... }
+      var gachaResults = null; // last 10連 pull: array of outcome objects
       var gachaPulling = false;
       var unlockInfo = null; // { character, passive } shown in the unlock modal
       var passiveTimers = {}; // "charId:index" -> seconds elapsed
 
       function favoriteCharacter() {
         for (var i = 0; i < CHARACTERS.length; i++) {
-          if (progressFor(CHARACTERS[i].id).favorite) return CHARACTERS[i];
+          if (isOwned(CHARACTERS[i].id) && progressFor(CHARACTERS[i].id).favorite) return CHARACTERS[i];
+        }
+        for (var j = 0; j < CHARACTERS.length; j++) {
+          if (isOwned(CHARACTERS[j].id)) return CHARACTERS[j];
         }
         return CHARACTERS[0];
       }
@@ -1315,8 +1448,10 @@
         return levelFor(progressFor(charId).affection) >= LEVEL_THRESHOLDS.length;
       }
       // Passive slot 0 is active from ownership; slot 1 needs affection MAX.
+      // An unowned character's passives never run.
       function passiveActive(character, index) {
         if (!character.passives || !character.passives[index]) return false;
+        if (!isOwned(character.id)) return false;
         return index === 0 || isMaxLevel(character.id);
       }
       function addCrystals(amount, silent) {
@@ -1349,6 +1484,11 @@
         if (btn && !gachaPulling) {
           btn.disabled = state.crystals < GACHA_COST;
           btn.innerHTML = icon(ICONS.sparkles, 20) + "<span>召喚する（結晶" + GACHA_COST + "個）</span>";
+        }
+        var btn10 = $("summon-btn-10");
+        if (btn10 && !gachaPulling) {
+          btn10.disabled = state.crystals < GACHA_COST * MULTI_PULL_COUNT;
+          btn10.innerHTML = icon(ICONS.sparkles, 20) + "<span>10連召喚（結晶" + GACHA_COST * MULTI_PULL_COUNT + "個）</span>";
         }
       }
 
@@ -1430,7 +1570,10 @@
       }
 
       function renderList() {
-        $("list-count").textContent = CHARACTERS.length + "人";
+        // The list shows owned characters only; unowned ones join it when
+        // summoned (direct pull or 100 shards).
+        $("list-count").textContent =
+          CHARACTERS.filter(function (c) { return isOwned(c.id); }).length + "人";
         var toggle = $("filter-toggle");
         toggle.className = "filter-toggle" + (filterPanelOpen ? " open" : "");
         toggle.setAttribute("aria-expanded", String(filterPanelOpen));
@@ -1448,7 +1591,7 @@
           chip("名前順", sortMode === "name", 'data-sort="name"');
         var presentCivs = [];
         CHARACTERS.forEach(function (c) {
-          if (presentCivs.indexOf(c.civ) === -1) presentCivs.push(c.civ);
+          if (isOwned(c.id) && presentCivs.indexOf(c.civ) === -1) presentCivs.push(c.civ);
         });
         var filterChips =
           chip("全員", filterMode === "all", 'data-filter="all"') +
@@ -1464,6 +1607,8 @@
 
         var rows = CHARACTERS.map(function (c) {
           return { def: c, prog: progressFor(c.id) };
+        }).filter(function (row) {
+          return isOwned(row.def.id);
         }).filter(function (row) {
           if (filterMode === "favorite") return row.prog.favorite;
           if (filterMode.indexOf("civ:") === 0) return row.def.civ === filterMode.slice(4);
@@ -1652,19 +1797,94 @@
         $("item-gallery").innerHTML = GACHA_ITEMS.map(function (item) {
           return '<div class="cell">' + item.svg + "<span>" + esc(item.name) + "</span></div>";
         }).join("");
+        renderShardProgress();
         var result = $("summon-result");
         if (gachaPulling) {
           result.innerHTML = '<p class="summon-idle" style="font-family:var(--font-game);font-weight:700;color:var(--text)">召喚中……</p>';
+        } else if (gachaResults) {
+          result.innerHTML =
+            '<div class="multi-results pop"><p class="m-title">10連召喚の結果</p>' +
+            '<div class="multi-grid">' + gachaResults.map(multiCellHTML).join("") + "</div></div>";
+        } else if (gachaResult && gachaResult.kind === "summon") {
+          var sc = gachaResult.character;
+          result.innerHTML =
+            '<div class="summon-item pop"><div class="summon-face"><img src="' + sc.faceIcon + '" alt="' + esc(sc.name) + 'の顔" draggable="false" /></div>' +
+            '<p class="item-kind" style="color:#f5d67a">直接召喚！（0.5%）</p>' +
+            '<p class="item-name">' + esc(sc.name) + "</p>" +
+            '<p class="summon-idle">' + esc(sc.name) + 'が仲間になった！ キャラ一覧に追加された。</p></div>';
+        } else if (gachaResult && gachaResult.kind === "shard") {
+          var sh = gachaResult;
+          var detail = sh.converted
+            ? esc(sh.character.name) + "の欠片 ×" + sh.count + " → 好感度に変換（好感度 +" + sh.gain + "）"
+            : esc(sh.character.name) + "の欠片 ×" + sh.count + " を手に入れた（所持 " + shardCount(sh.character.id) + " / " + SHARDS_TO_SUMMON + "）";
+          result.innerHTML =
+            '<div class="summon-item pop"><div class="shard-art">' + shardSVG(sh.character) + "</div>" +
+            '<p class="item-kind" style="color:#9adcf0">欠片</p>' +
+            '<p class="item-name">' + esc(sh.character.name) + "の欠片 ×" + sh.count + "</p>" +
+            '<p class="summon-idle">' + detail + "</p></div>";
         } else if (gachaResult) {
           result.innerHTML =
-            '<div class="summon-item pop"><div class="item-art">' + gachaResult.svg + "</div>" +
+            '<div class="summon-item pop"><div class="item-art">' + gachaResult.item.svg + "</div>" +
             '<p class="item-kind">好感度アイテム</p>' +
-            '<p class="item-name">' + esc(gachaResult.name) + "</p>" +
+            '<p class="item-name">' + esc(gachaResult.item.name) + "</p>" +
             '<p class="summon-idle">好感度アイテム ×1 を手に入れた（所持 ×' + state.affectionItems + "）</p></div>";
         } else {
           result.innerHTML =
-            '<p class="summon-idle">愛の結晶 ' + GACHA_COST + '個で1回召喚できる。<br />いまは好感度アイテムだけが呼び出される。</p>';
+            '<p class="summon-idle">愛の結晶 ' + GACHA_COST + '個で1回、' + GACHA_COST * MULTI_PULL_COUNT + '個で10連召喚できる。<br />好感度アイテム、欠片、ごく稀に新しい仲間が呼び出される。</p>';
         }
+      }
+
+      // One cell of the 10連 result grid: the outcome's art plus a short
+      // label (item name / shard + conversion / direct summon).
+      function multiCellHTML(outcome) {
+        if (outcome.kind === "summon") {
+          return (
+            '<div class="multi-cell rare"><div class="m-art"><img src="' + outcome.character.faceIcon + '" alt="" draggable="false" /></div>' +
+            '<span class="m-label"><b>' + esc(outcome.character.name) + "</b>直接召喚！</span></div>"
+          );
+        }
+        if (outcome.kind === "shard") {
+          var sub = outcome.converted
+            ? "好感度 +" + outcome.gain + " に変換"
+            : "×" + outcome.count + "（" + shardCount(outcome.character.id) + "/" + SHARDS_TO_SUMMON + "）";
+          return (
+            '<div class="multi-cell"><div class="m-art">' + shardSVG(outcome.character) + "</div>" +
+            '<span class="m-label"><b>' + esc(outcome.character.name) + "の欠片 ×" + outcome.count + "</b>" + sub + "</span></div>"
+          );
+        }
+        return (
+          '<div class="multi-cell"><div class="m-art">' + outcome.item.svg + "</div>" +
+          '<span class="m-label"><b>' + esc(outcome.item.name) + "</b>好感度アイテム</span></div>"
+        );
+      }
+
+      // Shard progress for unowned characters, with the summon button
+      // once 100 shards are gathered. With no unowned characters (the
+      // current roster) the panel explains where progress will appear.
+      function renderShardProgress() {
+        var box = $("shard-progress");
+        if (!box) return;
+        var unowned = unownedCharacters();
+        if (!unowned.length) {
+          box.innerHTML =
+            '<p class="shard-empty">未所持のキャラはいません。<br />新しいキャラが追加されると、ここに欠片の進捗が表示されます。</p>';
+          return;
+        }
+        box.innerHTML = unowned.map(function (c) {
+          var n = shardCount(c.id);
+          var ready = n >= SHARDS_TO_SUMMON;
+          var pct = Math.min(100, Math.round((n / SHARDS_TO_SUMMON) * 100));
+          return (
+            '<div class="shard-row">' +
+            '<span class="shard-mini">' + shardSVG(c) + "</span>" +
+            '<span class="shard-meta"><p class="shard-name">' + esc(c.name) + "の欠片</p>" +
+            '<p class="shard-count">×' + n + " / " + SHARDS_TO_SUMMON + (ready ? "　召喚できる！" : "") + "</p>" +
+            '<span class="shard-bar"><span style="width:' + pct + '%"></span></span></span>' +
+            '<button type="button" class="shard-summon-btn" data-shard-summon="' + c.id + '"' +
+            (ready ? "" : " disabled") + ">召喚する</button>" +
+            "</div>"
+          );
+        }).join("");
       }
 
       function renderUnlock() {
@@ -1836,11 +2056,88 @@
         render();
       }
 
-      function pullGacha() {
-        if (gachaPulling || state.crystals < GACHA_COST) return;
-        state.crystals -= GACHA_COST;
+      function rollShardBundle() {
+        var r = Math.random();
+        var acc = 0;
+        for (var i = 0; i < SHARD_BUNDLES.length; i++) {
+          acc += SHARD_BUNDLES[i].weight;
+          if (r < acc) return SHARD_BUNDLES[i].count;
+        }
+        return SHARD_BUNDLES[SHARD_BUNDLES.length - 1].count;
+      }
+
+      // Shard targets: unowned characters, plus owned characters whose
+      // affection is not MAX yet. MAXed characters never drop shards.
+      function shardTargets() {
+        return CHARACTERS.filter(function (c) {
+          return !isOwned(c.id) || !isMaxLevel(c.id);
+        });
+      }
+
+      // Apply a shard drop. Unowned: shards accumulate toward the
+      // 100-shard summon. Owned: converts to affection on the spot at
+      // AFFECTION_PER_SHARD each, and reaching MAX opens the usual
+      // effect-2 unlock popup.
+      function applyShard(character, count) {
+        if (!isOwned(character.id)) {
+          state.shards[character.id] = shardCount(character.id) + count;
+          return { kind: "shard", character: character, count: count, converted: false, gain: 0 };
+        }
+        var wasMax = isMaxLevel(character.id);
+        var gain = AFFECTION_PER_SHARD * count;
+        progressFor(character.id).affection += gain;
+        if (!wasMax && isMaxLevel(character.id) && character.passives && character.passives[1]) {
+          unlockInfo = { character: character, passive: character.passives[1] };
+        }
+        return { kind: "shard", character: character, count: count, converted: true, gain: gain };
+      }
+
+      // One pull: item 70% / shard 29.5% / direct summon 0.5%.
+      // Direct summon needs an unowned character; without one it falls
+      // back to a shard, and a shard with no eligible target falls back
+      // to an affection item.
+      function rollGachaOutcome() {
+        var roll = Math.random();
+        var unowned = unownedCharacters();
+        if (roll < RATE_DIRECT && unowned.length) {
+          var summoned = unowned[Math.floor(Math.random() * unowned.length)];
+          ownCharacter(summoned.id);
+          return { kind: "summon", character: summoned };
+        }
+        if (roll < RATE_DIRECT + RATE_SHARD) {
+          var targets = shardTargets();
+          if (targets.length) {
+            var target = targets[Math.floor(Math.random() * targets.length)];
+            return applyShard(target, rollShardBundle());
+          }
+        }
+        var item = GACHA_ITEMS[Math.floor(Math.random() * GACHA_ITEMS.length)];
+        state.affectionItems += 1;
+        return { kind: "item", item: item };
+      }
+
+      // Spend SHARDS_TO_SUMMON shards of an unowned character to summon
+      // her. Wired to the 召喚する button in the shard progress panel.
+      function summonFromShards(charId) {
+        if (isOwned(charId) || shardCount(charId) < SHARDS_TO_SUMMON) return;
+        state.shards[charId] = shardCount(charId) - SHARDS_TO_SUMMON;
+        if (state.shards[charId] <= 0) delete state.shards[charId];
+        var character = ownCharacter(charId);
+        gachaResult = { kind: "summon", character: character };
+        gachaResults = null;
+        saveState();
+        render();
+      }
+
+      // Shared pull flow for the single pull and the 10連: each of the
+      // `count` rolls applies the outcome rates independently.
+      function startPull(count) {
+        var cost = GACHA_COST * count;
+        if (gachaPulling || state.crystals < cost) return;
+        state.crystals -= cost;
         gachaPulling = true;
         gachaResult = null;
+        gachaResults = null;
         saveState();
         render();
         $("summon-circle").classList.add("fast");
@@ -1849,8 +2146,13 @@
         void flash.offsetWidth;
         flash.classList.add("go");
         window.setTimeout(function () {
-          gachaResult = GACHA_ITEMS[Math.floor(Math.random() * GACHA_ITEMS.length)];
-          state.affectionItems += 1;
+          if (count === 1) {
+            gachaResult = rollGachaOutcome();
+          } else {
+            var results = [];
+            for (var i = 0; i < count; i++) results.push(rollGachaOutcome());
+            gachaResults = results;
+          }
           gachaPulling = false;
           saveState();
           $("summon-circle").classList.remove("fast");
@@ -1860,6 +2162,12 @@
           flash2.classList.add("go");
           render();
         }, 700);
+      }
+      function pullGacha() {
+        startPull(1);
+      }
+      function pullGacha10() {
+        startPull(MULTI_PULL_COUNT);
       }
 
       // Interval passives tick once per second while the page is open.
@@ -1987,6 +2295,7 @@
         render();
       });
       $("summon-btn").addEventListener("click", pullGacha);
+      $("summon-btn-10").addEventListener("click", pullGacha10);
       $("unlock-close").addEventListener("click", function () {
         unlockInfo = null;
         renderUnlock();
@@ -2029,6 +2338,11 @@
         if (tapBtn) {
           var charId = selectedChar || favoriteCharacter().id;
           tapCharacter(charId, e.clientX, e.clientY);
+          return;
+        }
+        var shardBtn = e.target.closest("[data-shard-summon]");
+        if (shardBtn && !shardBtn.disabled) {
+          summonFromShards(shardBtn.getAttribute("data-shard-summon"));
           return;
         }
         var card = e.target.closest("[data-char]");
