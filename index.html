@@ -204,13 +204,15 @@
       }
       /* The figure keeps its large presence and is shifted DOWN as a
          whole (never shrunk to fit): the box is taller than the stage,
-         so flex-end alignment puts the head right at the stage top while
-         the translate pushes the boot soles past the stage's bottom edge
-         onto the room's floor plane, sinking slightly behind the info
-         panel below (which paints above it). The contact shadow and floor
-         glow live inside this box, so they travel with the feet and stay
-         directly under the soles. */
-      .home-figure-box { position: relative; transform: translateY(min(8cqh, 48px)); }
+         so flex-end alignment puts the head near the stage top while
+         the translate pushes the whole figure well past the stage's
+         bottom edge, so the boot soles land down at the level just
+         below the character name in the info panel below (the panel
+         paints above the figure, so the feet sink slightly behind it).
+         The head still stays fully inside the screen. The contact
+         shadow and floor glow live inside this box, so they travel
+         with the feet and stay directly under the soles. */
+      .home-figure-box { position: relative; transform: translateY(min(26cqh, 220px)); }
       /* Fallback for browsers without container units: the inline width
          set from JS is dropped there, and this dvh cap takes over. */
       #home-figure .char-sway { width: min(94vw, 47dvh); }
@@ -553,12 +555,6 @@
       }
       .gain-float.crit { color:#ffe27a; font-size:1.3rem; }
       @keyframes gain-up { 0%{transform:translateY(0);opacity:0} 15%{opacity:1} 100%{transform:translateY(-64px);opacity:0} }
-      .tap-hint {
-        position:absolute; left:50%; bottom: 0.35rem; transform: translateX(-50%); z-index:24;
-        font-family: var(--font-game); font-size:0.7rem; font-weight:700; color:rgba(255,232,242,0.92);
-        background: rgba(0,0,0,0.45); border:1px solid rgba(255,143,171,0.5); border-radius:999px; padding:2px 10px;
-        pointer-events:none; white-space:nowrap;
-      }
       /* ---------- Detail extras: gift + passives ---------- */
       .detail-extras { padding: 0.65rem 1rem 0; display:flex; flex-direction:column; gap:0.65rem; }
       .gift-row {
@@ -718,7 +714,6 @@
               <div class="floor-glow glow-pulse" id="home-glow" aria-hidden="true"></div>
             </div>
             <div class="hearts-layer" id="hearts-layer" aria-hidden="true"></div>
-            <p class="tap-hint">ノアをタップで 愛の結晶 +1</p>
           </div>
           <div class="home-info">
             <div class="home-info-row">
