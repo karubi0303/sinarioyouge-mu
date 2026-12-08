@@ -1531,6 +1531,11 @@
           //     order effects are resolved in.
           //   type "everyNTaps": every n taps on a figure, +amount extra
           //     crystals on top of that tap's normal gain.
+          //   An effect may carry min/max instead of a fixed amount
+          //   (the range variant): when it fires, a uniform random
+          //   integer in [min, max] is added instead. Its average
+          //   equals the fixed amount it stands in for, so the
+          //   expected value per firing is unchanged.
           passives: [
             {
               type: "interval",
@@ -1775,9 +1780,10 @@
             {
               type: "tapBonus",
               chance: 0.033,
-              amount: 10,
+              min: 5,
+              max: 15,
               name: "潮の囁き",
-              desc: "タップ時3.3%の確率で愛の結晶+10"
+              desc: "タップ時3.3%の確率で愛の結晶+5〜+15"
             },
             {
               type: "interval",
@@ -1938,9 +1944,10 @@
             {
               type: "everyNTaps",
               n: 3,
-              amount: 2,
+              min: 1,
+              max: 3,
               name: "お宝発見",
-              desc: "3タップごとに愛の結晶 +2"
+              desc: "3タップごとに愛の結晶 +1〜+3"
             }
           ],
           guideLines: [
@@ -2069,7 +2076,7 @@
         { id: "clover-bookmark", name: "四葉のしおり", type: "tapBonus", chance: 0.008, amount: 3,
           desc: "旅の書の頁に挟まれた四葉のしおり。押し花にした日の思い出が、そのまま残っている",
           svg: '<svg viewBox="0 0 100 100"><path d="M36 4h28v58l-14-10-14 10z" fill="#e7548a" stroke="#c23a6e" stroke-width="3" stroke-linejoin="round"/><g fill="#57b06a" stroke="#35794a" stroke-width="2"><circle cx="43" cy="24" r="8"/><circle cx="57" cy="24" r="8"/><circle cx="43" cy="38" r="8"/><circle cx="57" cy="38" r="8"/></g><path d="M50 44c0 8-3 13-7 17" fill="none" stroke="#35794a" stroke-width="3" stroke-linecap="round"/></svg>' },
-        { id: "moon-fragment", name: "月光の欠片", type: "tapBonus", chance: 0.004, amount: 6,
+        { id: "moon-fragment", name: "月光の欠片", type: "tapBonus", chance: 0.004, min: 3, max: 9,
           desc: "月光を閉じ込めた小さな欠片。夜になると淡く瞬いて、辺りを静かに照らす",
           svg: '<svg viewBox="0 0 100 100"><path d="M63 6a36 36 0 1 0 25 58A28 28 0 0 1 63 6z" fill="#f2d06b" stroke="#cfa32e" stroke-width="2.5"/><path d="M34 66l12-6 8 12-8 14-14-6z" fill="#bfe3f7" stroke="#6fa8c9" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 68l1.6 4.2 4.2 1.6-4.2 1.6L78 79.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#ffe98a"/></svg>' },
         { id: "pearl-hairpin", name: "真珠の髪飾り", type: "interval", intervalSec: 160, amount: 12, charId: "sera",
@@ -2114,15 +2121,21 @@
           return true;
         });
       }
+      // The "+N" suffix of an effect line: fixed "+6", or "+3〜+9"
+      // for a range effect (min/max), so the spread is visible.
+      function amountSuffix(e) {
+        if (typeof e.min === "number" && typeof e.max === "number") return "+" + e.min + "〜+" + e.max;
+        return "+" + e.amount;
+      }
       // Human-readable effect line, in the same wording style as the
       // character passives' desc fields.
       function clickerEffectText(item) {
-        if (item.type === "interval") return item.intervalSec + "秒ごとに愛の結晶 +" + item.amount;
+        if (item.type === "interval") return item.intervalSec + "秒ごとに愛の結晶 " + amountSuffix(item);
         if (item.type === "tapBonus") {
           var pct = parseFloat((item.chance * 100).toFixed(2));
-          return "タップ時" + pct + "%の確率で愛の結晶+" + item.amount;
+          return "タップ時" + pct + "%の確率で愛の結晶" + amountSuffix(item);
         }
-        return item.n + "タップごとに愛の結晶 +" + item.amount;
+        return item.n + "タップごとに愛の結晶 " + amountSuffix(item);
       }
       // -------------------------------------------------------------------
       // Achievement artifacts (3). A separate family from the gacha
@@ -3989,10 +4002,21 @@
       // with no tapBonus effect active there is no line at all, so
       // gold never shows.
       var tapCounters = {}; // "charId:index" / "item:id" -> taps counted toward n
+      // One firing's payout: the fixed amount, or — for a range
+      // effect (min/max) — a uniform random integer in [min, max].
+      function effectPayout(e) {
+        if (typeof e.min === "number" && typeof e.max === "number") {
+          return e.min + Math.floor(Math.random() * (e.max - e.min + 1));
+        }
+        return e.amount;
+      }
       // Distribution of one tap's tapBonus total over the independent
       // rolls of the given effects, as a map of total -> probability.
-      // Computed by convolving each effect's two outcomes (misses for
-      // 0, hits for +amount) into a distribution over totals.
+      // Computed by convolving each effect's outcomes into a
+      // distribution over totals: a miss adds 0; a hit adds the fixed
+      // amount, or — for a range effect — spreads the hit probability
+      // evenly over every integer in [min, max], matching how the
+      // effect actually pays out.
       function tapBonusDistribution(effects) {
         var dist = { 0: 1 };
         effects.forEach(function (e) {
@@ -4001,8 +4025,15 @@
             var sum = Number(k);
             var p = dist[k];
             next[sum] = (next[sum] || 0) + p * (1 - e.chance);
-            var hit = sum + e.amount;
-            next[hit] = (next[hit] || 0) + p * e.chance;
+            if (typeof e.min === "number" && typeof e.max === "number") {
+              var each = p * e.chance / (e.max - e.min + 1);
+              for (var v = e.min; v <= e.max; v++) {
+                next[sum + v] = (next[sum + v] || 0) + each;
+              }
+            } else {
+              var hit = sum + e.amount;
+              next[hit] = (next[hit] || 0) + p * e.chance;
+            }
           });
           dist = next;
         });
@@ -4049,16 +4080,18 @@
             if (passive.type === "tapBonus") {
               chanceEffects.push(passive);
               if (Math.random() < passive.chance) {
-                gain += passive.amount;
-                chanceGain += passive.amount;
+                var pAmt = effectPayout(passive);
+                gain += pAmt;
+                chanceGain += pAmt;
               }
             } else if (passive.type === "everyNTaps") {
               var key = c.id + ":" + i;
               tapCounters[key] = (tapCounters[key] || 0) + 1;
               if (tapCounters[key] >= passive.n) {
                 tapCounters[key] = 0;
-                gain += passive.amount;
-                fixedGain += passive.amount;
+                var pFixed = effectPayout(passive);
+                gain += pFixed;
+                fixedGain += pFixed;
               }
             }
           });
@@ -4068,16 +4101,18 @@
           if (item.type === "tapBonus") {
             chanceEffects.push(item);
             if (Math.random() < item.chance) {
-              gain += item.amount;
-              chanceGain += item.amount;
+              var iAmt = effectPayout(item);
+              gain += iAmt;
+              chanceGain += iAmt;
             }
           } else if (item.type === "everyNTaps") {
             var key = "item:" + item.id;
             tapCounters[key] = (tapCounters[key] || 0) + 1;
             if (tapCounters[key] >= item.n) {
               tapCounters[key] = 0;
-              gain += item.amount;
-              fixedGain += item.amount;
+              var iFixed = effectPayout(item);
+              gain += iFixed;
+              fixedGain += iFixed;
             }
           }
         });
