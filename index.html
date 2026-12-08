@@ -1110,7 +1110,7 @@
               <div class="spec-block">
                 <p class="spec-title">アーティファクトについて</p>
                 <ul class="spec-list">
-                  <li>クリッカーを少しだけ強化する品です。全10種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
+                  <li>クリッカーを少しだけ強化する品です。全20種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
                   <li>キャラ対応のアーティファクトは、<b>そのキャラを所持している場合のみ</b>排出対象になります。汎用アーティファクトは常に対象です。</li>
                 </ul>
               </div>
@@ -1148,7 +1148,7 @@
         <div id="gacha-codex-modal" class="modal-veil gacha-modal-veil" hidden>
           <div class="gacha-modal-panel popup-in" role="dialog" aria-modal="true" aria-labelledby="relic-codex-title">
             <div class="gacha-modal-head">
-              <p><span>アーティファクト図鑑</span><span class="sub">全10種／所持中は常に効果が効きます</span></p>
+              <p><span>アーティファクト図鑑</span><span class="sub">全20種／所持中は常に効果が効きます</span></p>
               <button type="button" class="gacha-modal-close" id="gacha-codex-close" aria-label="アーティファクト図鑑を閉じる"></button>
             </div>
             <div class="gacha-modal-body">
@@ -1626,7 +1626,7 @@
         { id: "musicbox", name: "星のオルゴール", svg: '<svg viewBox="0 0 100 100"><rect x="16" y="46" width="68" height="38" rx="7" fill="#7a4b21" stroke="#4f2f10" stroke-width="3"/><rect x="16" y="46" width="68" height="10" fill="#a9742f"/><path d="M50 8l5.5 12 13 1.5-9.7 9 2.7 12.8L50 36.8l-11.5 6.5L41.2 30.5l-9.7-9 13-1.5z" fill="#ffd94d" stroke="#d9a91f" stroke-width="2"/><circle cx="34" cy="68" r="4" fill="#ffd94d"/><circle cx="66" cy="68" r="4" fill="#ffd94d"/></svg>' }
       ];
       // -------------------------------------------------------------------
-      // Clicker booster items (10). Each is unique: once owned it never
+      // Clicker booster items (20). Each is unique: once owned it never
       // drops again, and its effect stays active forever, stacking with
       // the characters' passives through the same three effect types
       // (interval / tapCrit / everyNTaps) at roughly 1/20 of a character
@@ -1663,7 +1663,37 @@
           svg: '<svg viewBox="0 0 100 100"><path d="M50 48C35 28 14 31 15 47c1 15 22 17 35 1z" fill="#e7548a"/><path d="M50 48c15-20 36-17 35-1-1 15-22 17-35 1z" fill="#ff7d9c"/><path d="M45 55 33 90M55 55l12 35" fill="none" stroke="#e7548a" stroke-width="7" stroke-linecap="round"/><rect x="41" y="40" width="18" height="17" rx="4" fill="#c93a6b"/></svg>' },
         { id: "feather-pen", name: "羽根ペン", type: "tapCrit", chance: 0.01, amount: 3,
           desc: "記録の羽根ペン。時々結晶が弾ける",
-          svg: '<svg viewBox="0 0 100 100"><path d="M80 6C54 11 31 31 23 62c-2 7-1 12 2 15 3 3 8 3 15 1 29-7 50-27 57-52 2-8 1-14-2-17C92 6 87 5 80 6z" fill="#eef3f8" stroke="#aebfd0" stroke-width="3"/><path d="M27 82C41 57 60 36 88 18" fill="none" stroke="#8fa6ba" stroke-width="3.5" stroke-linecap="round"/><path d="M41 63h14M50 50h14M60 37h13" stroke="#c3d2e0" stroke-width="3" stroke-linecap="round"/></svg>' }
+          svg: '<svg viewBox="0 0 100 100"><path d="M80 6C54 11 31 31 23 62c-2 7-1 12 2 15 3 3 8 3 15 1 29-7 50-27 57-52 2-8 1-14-2-17C92 6 87 5 80 6z" fill="#eef3f8" stroke="#aebfd0" stroke-width="3"/><path d="M27 82C41 57 60 36 88 18" fill="none" stroke="#8fa6ba" stroke-width="3.5" stroke-linecap="round"/><path d="M41 63h14M50 50h14M60 37h13" stroke="#c3d2e0" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: "compass", name: "古びた羅針盤", type: "interval", intervalSec: 200, amount: 1,
+          desc: "かつて大陸を渡った召喚士の羅針盤。200秒ごとに、針の示す先で愛の結晶が1つ光る",
+          svg: '<svg viewBox="0 0 100 100"><rect x="45" y="2" width="10" height="10" rx="3" fill="#a8742a"/><circle cx="50" cy="54" r="38" fill="#f6ecd4" stroke="#b8862e" stroke-width="5"/><circle cx="50" cy="54" r="30" fill="none" stroke="#d9c391" stroke-width="2"/><path d="M50 30l8 24-8 24-8-24z" fill="#d8544f"/><path d="M50 78l-8-24h16z" fill="#5b7a99"/><circle cx="50" cy="54" r="5" fill="#8a5a2b"/></svg>' },
+        { id: "telescope", name: "星見の単眼鏡", type: "interval", intervalSec: 300, amount: 2,
+          desc: "星読みの召喚士が愛用した単眼鏡。300秒ごとに、星明かりが愛の結晶を2つ運んでくる",
+          svg: '<svg viewBox="0 0 100 100"><g transform="rotate(-24 50 50)"><rect x="10" y="40" width="52" height="20" rx="6" fill="#8a5a2b"/><rect x="58" y="36" width="16" height="28" rx="5" fill="#b8862e"/><rect x="74" y="42" width="16" height="16" rx="4" fill="#3f6d8e"/><circle cx="82" cy="50" r="5" fill="#9adcf0"/></g><path d="M24 14l2.2 5.4 5.4 2.2-5.4 2.2L24 29.2l-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#ffd94d"/></svg>' },
+        { id: "mana-drop", name: "魔力の雫", type: "interval", intervalSec: 210, amount: 1,
+          desc: "指先に集まる魔力を雫に変えたもの。210秒ごとに零れ落ち、愛の結晶が1つ生まれる",
+          svg: '<svg viewBox="0 0 100 100"><path d="M50 6c13 19 23 31 23 45a23 23 0 1 1-46 0c0-14 10-26 23-45z" fill="#9a6fe0" stroke="#6d3fc4" stroke-width="3"/><ellipse cx="41" cy="52" rx="5" ry="9" fill="#d9c6ff" opacity="0.85" transform="rotate(-16 41 52)"/><path d="M76 64l1.8 4.6 4.6 1.8-4.6 1.8L76 76.8l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#c9a8ff"/></svg>' },
+        { id: "journey-lamp", name: "旅の灯火", type: "interval", intervalSec: 260, amount: 1,
+          desc: "旅の夜道を照らし続ける小さな灯火。260秒ごとに、灯りに集まる想いが愛の結晶1つになる",
+          svg: '<svg viewBox="0 0 100 100"><path d="M50 8c8 11 12 17 12 24a12 12 0 1 1-24 0c0-7 4-13 12-24z" fill="#ffb340" stroke="#e07f1f" stroke-width="2.5"/><path d="M50 24c4 6 6 9 6 13a6 6 0 1 1-12 0c0-4 2-7 6-13z" fill="#ffe9a8"/><rect x="30" y="52" width="40" height="9" rx="3" fill="#8a5a2b"/><path d="M34 61h32l5 25a5 5 0 0 1-5 6H34a5 5 0 0 1-5-6z" fill="#6b4423"/></svg>' },
+        { id: "mini-lantern", name: "小さなランタン", type: "everyNTaps", n: 90, amount: 1,
+          desc: "腰に提げる小さなランタン。90タップごとに灯りが揺れて、愛の結晶が1つ零れる",
+          svg: '<svg viewBox="0 0 100 100"><path d="M36 15a14 10 0 0 1 28 0" fill="none" stroke="#5b6670" stroke-width="4"/><rect x="32" y="20" width="36" height="8" rx="3" fill="#5b6670"/><path d="M28 28h44v44a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z" fill="#ffdf9e" stroke="#c98a2d" stroke-width="3"/><path d="M50 40c6 8 9 12 9 17a9 9 0 1 1-18 0c0-5 3-9 9-17z" fill="#ff9d2e"/><rect x="28" y="80" width="44" height="7" rx="3" fill="#5b6670"/></svg>' },
+        { id: "canteen", name: "旅人の水筒", type: "everyNTaps", n: 150, amount: 2,
+          desc: "遠征の供に欠かせない水筒。150タップごとに、水面のきらめきが愛の結晶2つに変わる",
+          svg: '<svg viewBox="0 0 100 100"><rect x="41" y="6" width="18" height="11" rx="3" fill="#7d8590"/><path d="M38 17h24v7c11 5 17 15 17 29 0 21-11 37-29 37S21 74 21 53c0-14 6-24 17-29z" fill="#5f8f6a" stroke="#3c5f46" stroke-width="3"/><path d="M21 52h58" stroke="#3c5f46" stroke-width="3" opacity="0.6"/><ellipse cx="50" cy="66" rx="12" ry="9" fill="#8fbc9c"/><path d="M59 8c10 3 16 10 18 20" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/></svg>' },
+        { id: "worn-gloves", name: "使い込んだ手袋", type: "everyNTaps", n: 110, amount: 1,
+          desc: "召喚の指先を守ってきた革手袋。110タップごとに、手のひらに愛の結晶が1つ残る",
+          svg: '<svg viewBox="0 0 100 100"><path d="M38 92V46a7 7 0 0 1 14 0V32a7 7 0 0 1 14 0v14c8-6 13-7 16-4 3 4 0 9-5 14-4 4-6 8-6 13v23z" fill="#a9805a" stroke="#75552f" stroke-width="3" stroke-linejoin="round"/><path d="M38 78h33" stroke="#75552f" stroke-width="3"/><rect x="35" y="86" width="39" height="10" rx="4" fill="#75552f"/></svg>' },
+        { id: "silver-bell", name: "銀の鈴", type: "tapCrit", chance: 0.01, amount: 2,
+          desc: "澄んだ音色で旅の安全を知らせる銀の鈴。タップ時1%で、愛の結晶が2つ弾ける",
+          svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="13" r="6" fill="none" stroke="#9aa7b1" stroke-width="4"/><path d="M50 19c15 0 24 12 24 28 0 9 3 15 7 21H19c4-6 7-12 7-21 0-16 9-28 24-28z" fill="#dfe6ec" stroke="#9aa7b1" stroke-width="3"/><path d="M27 47h46" stroke="#9aa7b1" stroke-width="3"/><circle cx="50" cy="77" r="7" fill="#b8c4cd" stroke="#8b98a3" stroke-width="2.5"/><path d="M76 20l1.8 4.6 4.6 1.8-4.6 1.8L76 32.8l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#ffffff"/></svg>' },
+        { id: "clover-bookmark", name: "四葉のしおり", type: "tapCrit", chance: 0.005, amount: 4,
+          desc: "旅の書の頁に挟まれた四葉のしおり。タップ時0.5%で幸運が舞い、愛の結晶が4つ弾ける",
+          svg: '<svg viewBox="0 0 100 100"><path d="M36 4h28v58l-14-10-14 10z" fill="#e7548a" stroke="#c23a6e" stroke-width="3" stroke-linejoin="round"/><g fill="#57b06a" stroke="#35794a" stroke-width="2"><circle cx="43" cy="24" r="8"/><circle cx="57" cy="24" r="8"/><circle cx="43" cy="38" r="8"/><circle cx="57" cy="38" r="8"/></g><path d="M50 44c0 8-3 13-7 17" fill="none" stroke="#35794a" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: "moon-fragment", name: "月光の欠片", type: "tapCrit", chance: 0.02, amount: 1,
+          desc: "月光を閉じ込めた小さな欠片。タップ時2%で淡く瞬き、愛の結晶が1つ弾ける",
+          svg: '<svg viewBox="0 0 100 100"><path d="M63 6a36 36 0 1 0 25 58A28 28 0 0 1 63 6z" fill="#f2d06b" stroke="#cfa32e" stroke-width="2.5"/><path d="M34 66l12-6 8 12-8 14-14-6z" fill="#bfe3f7" stroke="#6fa8c9" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 68l1.6 4.2 4.2 1.6-4.2 1.6L78 79.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#ffe98a"/></svg>' }
       ];
       function clickerItemById(itemId) {
         for (var i = 0; i < CLICKER_ITEMS.length; i++) {
@@ -2968,7 +2998,7 @@
         );
       }
 
-      // The booster codex （アーティファクト図鑑）: all 10 artifacts.
+      // The booster codex （アーティファクト図鑑）: all 20 artifacts.
       // Owned ones show name, effect and description; unowned ones are
       // greyed out with the name and effect hidden behind ？？？.
       // Character-linked artifacts carry a tag with their character's
