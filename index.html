@@ -863,7 +863,7 @@
             </div>
             <button type="button" class="summon-btn" id="summon-btn"></button>
             <button type="button" class="summon-btn multi" id="summon-btn-10"></button>
-            <p class="gacha-note">排出確率：好感度アイテム 69% ／ アーティファクト 1% ／ 欠片 29.5% ／ 未所持キャラの直接召喚 0.5%<br />好感度アイテムは見た目が違っても、すべて同じ「好感度アイテム」として所持品に累積される。キャラ画面で贈ると、その子の好感度が上がる。<br />アーティファクトは、クリッカーを少しだけ強化する品。全10種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効く。<br />欠片は、未所持の子なら100個で召喚でき、所持済みの子なら出た瞬間に好感度へ変換される（欠片1個＝好感度+12）。</p>
+            <p class="gacha-note">排出確率：好感度アイテム 69% ／ アーティファクト 1% ／ 欠片 29.9% ／ 未所持キャラの直接召喚 0.1%<br />好感度アイテムは見た目が違っても、すべて同じ「好感度アイテム」として所持品に累積される。キャラ画面で贈ると、その子の好感度が上がる。<br />アーティファクトは、クリッカーを少しだけ強化する品。全10種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効く。<br />欠片は、未所持の子なら100個で召喚でき、所持済みの子なら出た瞬間に好感度へ変換される（欠片1個＝好感度+12）。</p>
             <div class="item-gallery">
               <p class="g-title">排出される見た目（全10種）</p>
               <div class="grid" id="item-gallery"></div>
@@ -1261,7 +1261,7 @@
       var AFFECTION_PER_ITEM = 10; // affection gained per gifted item
 
       // Gacha outcome rates: affection item 69% / clicker booster item 1% /
-      // character shard 29.5% / direct summon of an unowned character 0.5%.
+      // character shard 29.9% / direct summon of an unowned character 0.1%.
       // Every category falls back to an affection item when it has no
       // eligible target: no unowned character to summon, no shard target,
       // or no unowned booster left (each booster is unique, so the slot
@@ -1269,8 +1269,8 @@
       // still-unowned booster at random.
       var RATE_ITEM = 0.69;
       var RATE_RELIC = 0.01;
-      var RATE_SHARD = 0.295;
-      var RATE_DIRECT = 0.005;
+      var RATE_SHARD = 0.299;
+      var RATE_DIRECT = 0.001;
       // Shards drop in bundles of 1–4: 1×40% / 2×30% / 3×20% / 4×10%.
       var SHARD_BUNDLES = [
         { count: 1, weight: 0.4 },
@@ -2180,7 +2180,7 @@
           var sc = gachaResult.character;
           result.innerHTML =
             '<div class="summon-item pop"><div class="summon-face"><img src="' + sc.faceIcon + '" alt="' + esc(sc.name) + 'の顔" draggable="false" /></div>' +
-            '<p class="item-kind" style="color:#f5d67a">直接召喚！（0.5%）</p>' +
+            '<p class="item-kind" style="color:#f5d67a">直接召喚！（0.1%）</p>' +
             '<p class="item-name">' + esc(sc.name) + "</p>" +
             '<p class="summon-idle">' + esc(sc.name) + 'が仲間になった！ キャラ一覧に追加された。</p></div>';
         } else if (gachaResult && gachaResult.kind === "shard") {
@@ -2566,7 +2566,7 @@
         return rollAffectionItem();
       }
 
-      // One pull: direct summon 0.5% / shard 29.5% / booster item 1% /
+      // One pull: direct summon 0.1% / shard 29.9% / booster item 1% /
       // affection item for the rest. Any category whose target is gone
       // (no unowned character, no shard target, no unowned booster)
       // falls back to an affection item.
