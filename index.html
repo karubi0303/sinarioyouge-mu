@@ -168,6 +168,7 @@
       .glow-pulse { animation: glow-pulse 2.6s ease-in-out infinite; }
       @media (prefers-reduced-motion: reduce) {
         .char-sway, .char-breathe, .sd-bob, .glow-pulse { animation: none; }
+        .gacha-info-btn.exchange-ready, .shard-row.ready .shard-summon-btn { animation: none; }
         .popup-in, .heart-pop { animation-duration: 1ms; }
       }
       .figure-wrap { position: relative; aspect-ratio: 2 / 3; width: 100%; }
@@ -746,16 +747,44 @@
       .summon-face img { width:100%; height:100%; object-fit:cover; display:block; }
       /* ---------- Gacha info buttons + modals ---------- */
       .gacha-info-row {
-        display:flex; gap:0.6rem; width:100%; max-width:20rem;
+        display:flex; flex-wrap:wrap; gap:0.6rem; width:100%; max-width:20rem;
       }
       .gacha-info-btn {
-        flex:1; display:flex; align-items:center; justify-content:center; gap:0.4rem;
+        flex:1 1 9rem; position:relative; display:flex; align-items:center; justify-content:center; gap:0.4rem;
         border-radius:999px; padding:0.6rem 0.5rem; min-height:2.9rem;
         font-family:var(--font-game); font-size:0.88rem; font-weight:800; white-space:nowrap;
         background: linear-gradient(160deg,#3d2c1c,#2b1f14); color:#f0d9a8;
         border:1.5px solid #8a6a35;
         box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(227,169,61,0.3);
       }
+      /* 欠片交換 button while a shard summon is ready: the button turns
+         gold and pulses, with a pink count badge, until the ready
+         character is summoned. */
+      .gacha-info-btn.exchange-ready {
+        background: linear-gradient(160deg,#e3a93d,#b97e1e); color:#2a1a05;
+        border-color:#f5d67a;
+        animation: shard-ready-pulse 1.6s ease-in-out infinite;
+      }
+      .shard-ready-badge {
+        position:absolute; top:-0.5rem; right:-0.25rem; z-index:2;
+        min-width:1.4rem; height:1.4rem; padding:0 0.32rem;
+        display:flex; align-items:center; justify-content:center;
+        border-radius:999px; background:#e7548a; color:#fff;
+        border:2px solid #fff3d6; box-shadow:0 3px 8px rgba(0,0,0,0.45);
+        font-size:0.74rem; font-weight:800; line-height:1;
+      }
+      .shard-ready-badge[hidden] { display:none; }
+      @keyframes shard-ready-pulse {
+        0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 0 0 rgba(245,214,122,0.5); }
+        50% { box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 18px 5px rgba(245,214,122,0.8); }
+      }
+      /* Exchange-ready row inside the 欠片交換 modal. */
+      .shard-row.ready {
+        border-color:#f5d67a;
+        background: linear-gradient(160deg, rgba(227,169,61,0.25), rgba(0,0,0,0.3));
+        box-shadow: 0 0 14px rgba(227,169,61,0.4);
+      }
+      .shard-row.ready .shard-summon-btn { animation: shard-ready-pulse 1.6s ease-in-out infinite; }
       .gacha-modal-veil { padding:0.75rem; }
       .gacha-modal-panel {
         width:100%; max-width:26rem; max-height:calc(100dvh - 1.5rem);
@@ -1026,6 +1055,7 @@
             <button type="button" class="summon-btn multi" id="summon-btn-10"></button>
             <div class="gacha-info-row">
               <button type="button" class="gacha-info-btn" id="gacha-spec-btn">仕様・排出率</button>
+              <button type="button" class="gacha-info-btn" id="gacha-shards-btn">欠片交換</button>
               <button type="button" class="gacha-info-btn" id="gacha-codex-btn">アーティファクト図鑑</button>
             </div>
           </div>
@@ -1088,13 +1118,28 @@
                 <p class="g-title">好感度アイテムの見た目（全10種）</p>
                 <div class="grid" id="item-gallery"></div>
               </div>
+            </div>
+            <div class="gacha-modal-foot">
+              <button type="button" class="gacha-modal-ok" id="gacha-spec-ok">閉じる</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shard exchange modal -->
+        <div id="gacha-shards-modal" class="modal-veil gacha-modal-veil" hidden>
+          <div class="gacha-modal-panel popup-in" role="dialog" aria-modal="true" aria-labelledby="gacha-shards-title">
+            <div class="gacha-modal-head">
+              <p><span id="gacha-shards-title">欠片交換</span><span class="sub">未所持キャラの欠片を100個集めて召喚</span></p>
+              <button type="button" class="gacha-modal-close" id="gacha-shards-close" aria-label="欠片交換を閉じる"></button>
+            </div>
+            <div class="gacha-modal-body">
               <div class="shard-panel">
                 <p class="g-title">欠片の進捗</p>
                 <div id="shard-progress"></div>
               </div>
             </div>
             <div class="gacha-modal-foot">
-              <button type="button" class="gacha-modal-ok" id="gacha-spec-ok">閉じる</button>
+              <button type="button" class="gacha-modal-ok" id="gacha-shards-ok">閉じる</button>
             </div>
           </div>
         </div>
@@ -1222,6 +1267,7 @@
         chevL: '<path d="m15 18-6-6 6-6"/>',
         chevR: '<path d="m9 18 6-6-6-6"/>',
         msg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+        gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
         sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
         maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
         settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
@@ -2405,6 +2451,7 @@
         renderPopup();
         renderUnlock();
         updateCrystalDisplays();
+        updateShardExchangeButton();
       }
 
       function renderTabs(detailChar) {
@@ -2853,8 +2900,10 @@
       }
 
       // Shard progress for unowned characters, with the summon button
-      // once 100 shards are gathered. With no unowned characters (the
-      // current roster) the panel explains where progress will appear.
+      // once 100 shards are gathered. Shown in the 欠片交換 modal.
+      // With no unowned characters the panel explains where progress
+      // will appear. Rows whose shards reached 100 get the ready
+      // highlight, and the 欠片交換 button state is refreshed to match.
       function renderShardProgress() {
         var box = $("shard-progress");
         if (!box) return;
@@ -2862,6 +2911,7 @@
         if (!unowned.length) {
           box.innerHTML =
             '<p class="shard-empty">未所持のキャラはいません。<br />新しいキャラが追加されると、ここに欠片の進捗が表示されます。</p>';
+          updateShardExchangeButton();
           return;
         }
         box.innerHTML = unowned.map(function (c) {
@@ -2869,7 +2919,7 @@
           var ready = n >= SHARDS_TO_SUMMON;
           var pct = Math.min(100, Math.round((n / SHARDS_TO_SUMMON) * 100));
           return (
-            '<div class="shard-row">' +
+            '<div class="shard-row' + (ready ? " ready" : "") + '">' +
             '<span class="shard-mini">' + shardSVG(c) + "</span>" +
             '<span class="shard-meta"><p class="shard-name">' + esc(c.name) + "の欠片</p>" +
             '<p class="shard-count">×' + n + " / " + SHARDS_TO_SUMMON + (ready ? "　召喚できる！" : "") + "</p>" +
@@ -2879,6 +2929,31 @@
             "</div>"
           );
         }).join("");
+        updateShardExchangeButton();
+      }
+
+      // How many unowned characters can be summoned from shards right
+      // now (100+ shards each).
+      function shardExchangeReadyCount() {
+        return unownedCharacters().filter(function (c) {
+          return shardCount(c.id) >= SHARDS_TO_SUMMON;
+        }).length;
+      }
+
+      // Highlight state of the 欠片交換 button on the gacha screen:
+      // gold pulsing style plus a count badge while at least one shard
+      // summon is ready; cleared as soon as none are. Called on every
+      // render, so gacha results and summons update it immediately.
+      function updateShardExchangeButton() {
+        var btn = $("gacha-shards-btn");
+        if (!btn) return;
+        var ready = shardExchangeReadyCount();
+        btn.classList.toggle("exchange-ready", ready > 0);
+        var badge = $("shard-ready-badge");
+        if (badge) {
+          badge.hidden = ready === 0;
+          badge.textContent = ready > 0 ? String(ready) : "";
+        }
       }
 
       // Small pill naming the character a character-linked artifact
@@ -3272,10 +3347,11 @@
         gachaResult = { kind: "summon", character: character };
         gachaResults = null;
         saveState();
-        // Summoning from the shard panel inside the spec modal: close
-        // the modal so the summon result on the gacha stage is visible.
-        var specModal = $("gacha-spec-modal");
-        if (specModal) specModal.hidden = true;
+        // Summoning from the shard panel inside the 欠片交換 modal:
+        // close the modal so the summon result on the gacha stage is
+        // visible.
+        var shardsModal = $("gacha-shards-modal");
+        if (shardsModal) shardsModal.hidden = true;
         render();
       }
 
@@ -3510,15 +3586,19 @@
       });
       $("summon-btn").addEventListener("click", pullGacha);
       $("summon-btn-10").addEventListener("click", pullGacha10);
-      // Gacha info modals: spec sheet and artifact codex. Their content
-      // (shard progress / codex) is rendered by renderGacha, and is
-      // refreshed again here so it is current the moment a modal opens.
+      // Gacha info modals: spec sheet, shard exchange and artifact
+      // codex. Their content (gallery / shard progress / codex) is
+      // rendered by renderGacha, and is refreshed again here so it is
+      // current the moment a modal opens.
       $("gacha-spec-btn").innerHTML = icon(ICONS.sliders, 16) + "<span>仕様・排出率</span>";
+      $("gacha-shards-btn").innerHTML = icon(ICONS.gem, 16) + "<span>欠片交換</span>" +
+        '<span class="shard-ready-badge" id="shard-ready-badge" hidden></span>';
       $("gacha-codex-btn").innerHTML = icon(ICONS.book, 16) + "<span>アーティファクト図鑑</span>";
       $("gacha-spec-close").innerHTML = icon(ICONS.x, 18);
+      $("gacha-shards-close").innerHTML = icon(ICONS.x, 18);
       $("gacha-codex-close").innerHTML = icon(ICONS.x, 18);
+      updateShardExchangeButton();
       $("gacha-spec-btn").addEventListener("click", function () {
-        renderShardProgress();
         var gallery = $("item-gallery");
         if (gallery && !gallery.innerHTML) {
           gallery.innerHTML = GACHA_ITEMS.map(function (item) {
@@ -3527,19 +3607,29 @@
         }
         $("gacha-spec-modal").hidden = false;
       });
+      $("gacha-shards-btn").addEventListener("click", function () {
+        renderShardProgress();
+        $("gacha-shards-modal").hidden = false;
+      });
       $("gacha-codex-btn").addEventListener("click", function () {
         renderRelicCodex();
         $("gacha-codex-modal").hidden = false;
       });
       function closeGachaModals() {
         $("gacha-spec-modal").hidden = true;
+        $("gacha-shards-modal").hidden = true;
         $("gacha-codex-modal").hidden = true;
       }
       $("gacha-spec-close").addEventListener("click", closeGachaModals);
       $("gacha-spec-ok").addEventListener("click", closeGachaModals);
+      $("gacha-shards-close").addEventListener("click", closeGachaModals);
+      $("gacha-shards-ok").addEventListener("click", closeGachaModals);
       $("gacha-codex-close").addEventListener("click", closeGachaModals);
       $("gacha-codex-ok").addEventListener("click", closeGachaModals);
       $("gacha-spec-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeGachaModals();
+      });
+      $("gacha-shards-modal").addEventListener("click", function (e) {
         if (e.target === this) closeGachaModals();
       });
       $("gacha-codex-modal").addEventListener("click", function (e) {
