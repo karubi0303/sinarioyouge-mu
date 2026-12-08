@@ -735,6 +735,12 @@
         display:inline-block; margin-left:0.4rem; border-radius:999px; padding:1px 8px;
         font-size:0.62rem; font-weight:800; vertical-align:2px; white-space:nowrap;
       }
+      .relic-row .r-ach-tag {
+        display:inline-block; margin-left:0.4rem; border-radius:999px; padding:1px 8px;
+        font-size:0.62rem; font-weight:800; vertical-align:2px; white-space:nowrap;
+        background: linear-gradient(160deg,#e3a93d,#b97e1e); color:#2a1a05;
+        border:1px solid #f5d67a;
+      }
       .relic-row .r-effect { margin:2px 0 0; font-size:0.74rem; font-weight:700; color:#f3b8cf; }
       .relic-row .r-desc { margin:2px 0 0; font-size:0.72rem; line-height:1.5; color:var(--dim); }
       .relic-row.unowned { opacity:0.55; }
@@ -906,6 +912,8 @@
       .unlock-panel .u-title { margin:0.5rem 0 0; font-family:var(--font-game); font-size:1.2rem; font-weight:800; }
       .unlock-panel .u-desc { margin:0.65rem 0 0; font-size:0.86rem; line-height:1.75; color:var(--dim); }
       .unlock-panel .ok-btn { margin-top:1.1rem; border-radius:999px; padding:0.55rem 1.6rem; font-family:var(--font-game); font-weight:800; min-height:2.6rem; background:var(--accent); color:#2a1a05; }
+      .achievement-art { width:84px; height:84px; margin:0.9rem auto 0; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5)); }
+      .achievement-art svg { width:100%; height:100%; display:block; }
       @media (prefers-reduced-motion: reduce) {
         .fly-heart, .gain-float, .summon-circle, .crystal-pill.bump { animation-duration: 1ms; }
         .summon-item.pop { animation-duration: 1ms; }
@@ -1156,8 +1164,9 @@
               <div class="spec-block">
                 <p class="spec-title">アーティファクトについて</p>
                 <ul class="spec-list">
-                  <li>クリッカーを少しだけ強化する品です。全20種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
+                  <li>クリッカーを少しだけ強化する品です。全26種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
                   <li>キャラ対応のアーティファクトは、<b>そのキャラを所持している場合のみ</b>排出対象になります。汎用アーティファクトは常に対象です。</li>
+                  <li>実績アーティファクト（全3種）はガチャからは出ず、実績を達成した瞬間に自動で手に入ります。図鑑では「実績」タグ付きで並びます。</li>
                 </ul>
               </div>
               <div class="item-gallery">
@@ -1194,7 +1203,7 @@
         <div id="gacha-codex-modal" class="modal-veil gacha-modal-veil" hidden>
           <div class="gacha-modal-panel popup-in" role="dialog" aria-modal="true" aria-labelledby="relic-codex-title">
             <div class="gacha-modal-head">
-              <p><span>アーティファクト図鑑</span><span class="sub">全20種／所持中は常に効果が効きます</span></p>
+              <p><span>アーティファクト図鑑</span><span class="sub">全29種（うち実績3種）／所持中は常に効果が効きます</span></p>
               <button type="button" class="gacha-modal-close" id="gacha-codex-close" aria-label="アーティファクト図鑑を閉じる"></button>
             </div>
             <div class="gacha-modal-body">
@@ -1216,6 +1225,17 @@
             <p class="u-title" id="unlock-title"></p>
             <p class="u-desc" id="unlock-desc"></p>
             <button type="button" class="ok-btn" id="unlock-close">わかった</button>
+          </div>
+        </div>
+
+        <!-- Achievement artifact modal -->
+        <div id="achievement-modal" class="modal-veil" hidden>
+          <div class="unlock-panel popup-in">
+            <p class="u-kicker">ACHIEVEMENT ARTIFACT</p>
+            <p class="u-title" id="achievement-title"></p>
+            <div class="achievement-art" id="achievement-art"></div>
+            <p class="u-desc" id="achievement-desc"></p>
+            <button type="button" class="ok-btn" id="achievement-close">わかった</button>
           </div>
         </div>
 
@@ -2098,6 +2118,47 @@
         }
         return item.n + "タップごとに愛の結晶 +" + item.amount;
       }
+      // -------------------------------------------------------------------
+      // Achievement artifacts (3). A separate family from the gacha
+      // boosters above: they never drop from the gacha and are granted
+      // automatically the moment their achievement condition is met
+      // (see checkAchievementArtifacts). Their effect is one no
+      // character passive or booster has — an automatic tap on a fixed
+      // interval. Each owned cursor keeps its own timer in the same
+      // per-effect progress map as the interval passives (key
+      // "achievement:<id>"), so its progress is saved and time only
+      // accrues while the page is open, exactly like the other
+      // time-based effects. All three cursors can be owned at once and
+      // each taps on its own interval. An automatic tap is resolved
+      // exactly like a manual one (see autoTap). As with the boosters,
+      // desc is flavour only: no numbers or intervals in it.
+      // -------------------------------------------------------------------
+      var ACHIEVEMENT_ARTIFACTS = [
+        { id: "cursor-rookie", name: "初心者カーソル", threshold: 1000, intervalSec: 15,
+          desc: "最初の一歩を記念する、小さな白い手袋のカーソル。隣でそっと手伝ってくれる。",
+          svg: '<svg viewBox="0 0 100 100"><path d="M31 5 31 82 46.5 65.5 56.5 89.5 68.5 85.5 58.5 61.5 80 61.5Z" fill="#fbfbf4" stroke="#7d8590" stroke-width="3" stroke-linejoin="round"/></svg>' },
+        { id: "cursor-skilled", name: "熟練カーソル", threshold: 10000, intervalSec: 10,
+          desc: "使い込まれて少し擦り切れたカーソル。その手つきに迷いはない。",
+          svg: '<svg viewBox="0 0 100 100"><path d="M31 5 31 82 46.5 65.5 56.5 89.5 68.5 85.5 58.5 61.5 80 61.5Z" fill="#cfc3ab" stroke="#8a7a5f" stroke-width="3" stroke-linejoin="round"/><path d="M39 33l9 7M43 54l7 5M36 66l6 4" stroke="#9a8a68" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>' },
+        { id: "cursor-master", name: "達人カーソル", threshold: 100000, intervalSec: 5,
+          desc: "黄金に輝くカーソル。その動きは、もはや目では追えない。",
+          svg: '<svg viewBox="0 0 100 100"><path d="M31 5 31 82 46.5 65.5 56.5 89.5 68.5 85.5 58.5 61.5 80 61.5Z" fill="#ffd94d" stroke="#b8862e" stroke-width="3" stroke-linejoin="round"/><path d="M85 6l1.9 4.9 4.9 1.9-4.9 1.9L85 19.6l-1.9-4.9-4.9-1.9 4.9-1.9z" fill="#fff3b0"/><path d="M13 58l1.5 3.9 3.9 1.5-3.9 1.5L13 68.8l-1.5-3.9-3.9-1.5 3.9-1.5z" fill="#ffe98a"/></svg>' }
+      ];
+      function achievementArtifactById(artifactId) {
+        for (var i = 0; i < ACHIEVEMENT_ARTIFACTS.length; i++) {
+          if (ACHIEVEMENT_ARTIFACTS[i].id === artifactId) return ACHIEVEMENT_ARTIFACTS[i];
+        }
+        return null;
+      }
+      function ownsAchievementArtifact(artifactId) {
+        return state.achievementArtifacts.indexOf(artifactId) >= 0;
+      }
+      function achievementEffectText(artifact) {
+        return artifact.intervalSec + "秒ごとに自動で1タップ";
+      }
+      function commaNum(n) {
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
       function gemIcon(size) {        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8fab" stroke="#e7548a" stroke-width="1.2" d="M12 2 20 9l-8 13L4 9z"/><path fill="#ffc2d6" d="M12 2 16 9l-4 13L8 9z" opacity="0.75"/><path fill="none" stroke="#e7548a" stroke-width="1" d="M4 9h16M12 2 8 9l4 13 4-13z"/></svg>';
       }
       // A character shard: a jagged glass fragment with the character's
@@ -2339,6 +2400,16 @@
           // Saves from before the booster system have no such field and
           // simply start with none owned.
           clickerItems: [],
+          // totalTaps: lifetime tap count — manual taps on a figure
+          // plus the achievement cursors' automatic taps. Drives the
+          // tap-count achievement artifacts. Saves from before the
+          // achievement system have no such field and start from 0.
+          totalTaps: 0,
+          // achievementArtifacts: ids of owned achievement artifacts,
+          // granted automatically the moment their condition is met
+          // (they never come from the gacha). Old saves start with
+          // none owned.
+          achievementArtifacts: [],
           // readScenarios: ids of scenarios read to the end. Scenario
           // unlocking follows the read chain (see scenarioUnlockState),
           // so this list is the chain's progress and must persist.
@@ -2367,8 +2438,9 @@
       }
       // Map of every time-based (interval) effect's timer key to its
       // interval length in seconds: "charId:index" for character
-      // passives, "item:id" for booster items. Used to validate saved
-      // interval progress in stateFromData.
+      // passives, "item:id" for booster items, "achievement:id" for
+      // achievement artifacts. Used to validate saved interval
+      // progress in stateFromData.
       function intervalEffectSecs() {
         var map = {};
         CHARACTERS.forEach(function (c) {
@@ -2378,6 +2450,9 @@
         });
         CLICKER_ITEMS.forEach(function (item) {
           if (item.type === "interval") map["item:" + item.id] = item.intervalSec;
+        });
+        ACHIEVEMENT_ARTIFACTS.forEach(function (a) {
+          map["achievement:" + a.id] = a.intervalSec;
         });
         return map;
       }
@@ -2480,6 +2555,16 @@
                 data.clickerItems.forEach(function (id) {
                   if (clickerItemById(id) && state.clickerItems.indexOf(id) < 0) {
                     state.clickerItems.push(id);
+                  }
+                });
+              }
+              if (typeof data.totalTaps === "number") {
+                state.totalTaps = Math.max(0, Math.floor(data.totalTaps));
+              }
+              if (Array.isArray(data.achievementArtifacts)) {
+                data.achievementArtifacts.forEach(function (id) {
+                  if (achievementArtifactById(id) && state.achievementArtifacts.indexOf(id) < 0) {
+                    state.achievementArtifacts.push(id);
                   }
                 });
               }
@@ -2905,6 +2990,8 @@
       var gachaResults = null; // last 10連 pull: array of outcome objects
       var gachaPulling = false;
       var unlockInfo = null; // { character, passive } shown in the unlock modal
+      var achievementInfo = null; // achievement artifact shown in the acquisition popup
+      var achievementQueue = []; // granted artifacts still waiting for their popup
       var passiveTimers = {}; // "charId:index" / "item:id" -> seconds elapsed toward the next interval firing
       // Restore the saved per-effect progress, so each interval timer
       // picks up where it left off instead of restarting from zero.
@@ -3018,6 +3105,7 @@
         else renderList();
         renderPopup();
         renderUnlock();
+        renderAchievement();
         updateCrystalDisplays();
         updateShardExchangeButton();
       }
@@ -3577,20 +3665,33 @@
         );
       }
 
-      // The booster codex （アーティファクト図鑑）: all 20 artifacts.
-      // Owned ones show name, effect and description; unowned ones are
-      // greyed out with the name and effect hidden behind ？？？.
-      // Character-linked artifacts carry a tag with their character's
-      // name in both states.
+      // Gold pill marking an achievement artifact in the codex, so
+      // the achievement family stands apart from the character-linked
+      // artifacts' name tags.
+      function achievementTagHTML() {
+        return '<span class="r-ach-tag">実績</span>';
+      }
+
+      // The artifact codex （アーティファクト図鑑）: the 26 gacha
+      // boosters, then the achievement artifacts under their own
+      // heading. Owned boosters show name, effect and description;
+      // unowned ones are greyed out with the name and effect hidden
+      // behind ？？？. Character-linked artifacts carry a tag with
+      // their character's name in both states. Achievement artifacts
+      // always show their name and carry a 実績 tag: owned ones show
+      // effect and description like the boosters, unowned ones show
+      // their achievement condition in place of the effect.
       function renderRelicCodex() {
         var box = $("relic-codex");
         if (!box) return;
         var title = $("relic-codex-title");
         if (title) {
           title.textContent =
-            "アーティファクト図鑑（所持 " + state.clickerItems.length + " / " + CLICKER_ITEMS.length + "）";
+            "アーティファクト図鑑（所持 " +
+            (state.clickerItems.length + state.achievementArtifacts.length) +
+            " / " + (CLICKER_ITEMS.length + ACHIEVEMENT_ARTIFACTS.length) + "）";
         }
-        box.innerHTML = CLICKER_ITEMS.map(function (it) {
+        var html = CLICKER_ITEMS.map(function (it) {
           if (ownsClickerItem(it.id)) {
             return (
               '<div class="relic-row"><span class="r-icon">' + it.svg + '</span><span class="r-meta">' +
@@ -3606,6 +3707,24 @@
             '<p class="r-desc">まだ手に入れていないアーティファクト。</p></span></div>'
           );
         }).join("");
+        html += '<p class="g-title" style="margin-top:1rem">実績アーティファクト</p>';
+        html += ACHIEVEMENT_ARTIFACTS.map(function (a) {
+          if (ownsAchievementArtifact(a.id)) {
+            return (
+              '<div class="relic-row"><span class="r-icon">' + a.svg + '</span><span class="r-meta">' +
+              '<p class="r-name">' + esc(a.name) + achievementTagHTML() + "</p>" +
+              '<p class="r-effect">' + esc(achievementEffectText(a)) + "</p>" +
+              '<p class="r-desc">' + esc(a.desc) + "</p></span></div>"
+            );
+          }
+          return (
+            '<div class="relic-row unowned"><span class="r-icon">' + a.svg + '</span><span class="r-meta">' +
+            '<p class="r-name">' + esc(a.name) + achievementTagHTML() + "</p>" +
+            '<p class="r-effect">達成条件：累計タップ' + commaNum(a.threshold) + "回</p>" +
+            '<p class="r-desc">実績を達成すると、自動で手に入る。</p></span></div>'
+          );
+        }).join("");
+        box.innerHTML = html;
       }
 
       function renderUnlock() {
@@ -3621,6 +3740,26 @@
           esc(unlockInfo.character.name) + "の好感度がMAX（Lv." + LEVEL_THRESHOLDS.length + "）に達した。<br />" +
           "所持パッシブ効果2「" + esc(unlockInfo.passive.name) + "」が有効になった。<br />" +
           esc(unlockInfo.passive.desc);
+      }
+
+      // The achievement artifact acquisition popup: shown the moment
+      // a grant lands (see checkAchievementArtifacts); closing it
+      // brings up the next queued grant, if any.
+      function renderAchievement() {
+        var modal = $("achievement-modal");
+        if (!achievementInfo) {
+          modal.hidden = true;
+          return;
+        }
+        modal.hidden = false;
+        $("achievement-title").textContent =
+          "実績達成！「" + achievementInfo.name + "」を手に入れた！";
+        $("achievement-art").innerHTML = achievementInfo.svg;
+        $("achievement-desc").innerHTML =
+          "累計タップ" + commaNum(achievementInfo.threshold) + "回を達成した。<br />" +
+          "実績アーティファクト「" + esc(achievementInfo.name) + "」が有効になった。<br />" +
+          "効果：" + esc(achievementEffectText(achievementInfo)) + "<br />" +
+          esc(achievementInfo.desc);
       }
 
       // -------------------------------------------------------------------
@@ -3782,8 +3921,10 @@
       // A fired tapBonus marks the tap as a "crit" for the floating
       // gain text / heart effects.
       var tapCounters = {}; // "charId:index" / "item:id" -> taps counted toward n
-      function tapCharacter(charId, clientX, clientY) {
-        var character = characterById(charId);
+      // Resolve one tap's crystal gain. Shared by manual taps and the
+      // achievement cursors' automatic taps, so both are worth exactly
+      // the same: base 20 plus every tap effect that fires.
+      function resolveTapGain() {
         var gain = 20;
         var crit = false;
         CHARACTERS.forEach(function (c) {
@@ -3820,6 +3961,49 @@
             }
           }
         });
+        return { gain: gain, crit: crit };
+      }
+      // Count one tap (manual or automatic) toward the lifetime total
+      // and grant any achievement artifact whose threshold it just
+      // reached. The grant lands in the save through the addCrystals
+      // saveState that follows in both callers.
+      function countTap() {
+        state.totalTaps += 1;
+        checkAchievementArtifacts();
+      }
+      // Grant every achievement artifact whose condition the lifetime
+      // tap total has reached. Grants are automatic — never from the
+      // gacha — and each one queues its acquisition popup.
+      function checkAchievementArtifacts() {
+        var granted = false;
+        ACHIEVEMENT_ARTIFACTS.forEach(function (a) {
+          if (!ownsAchievementArtifact(a.id) && state.totalTaps >= a.threshold) {
+            state.achievementArtifacts.push(a.id);
+            achievementQueue.push(a);
+            granted = true;
+          }
+        });
+        if (granted && !achievementInfo) {
+          achievementInfo = achievementQueue.shift();
+          renderAchievement();
+        }
+      }
+      // One automatic tap fired by an achievement cursor. It counts
+      // exactly like a manual tap — base gain, every tap effect's
+      // roll, and the lifetime tap total — but stays silent: no
+      // reaction line, no hearts, no floating gain text. Only the
+      // crystal count updates (addCrystals refreshes the displays).
+      function autoTap() {
+        var resolved = resolveTapGain();
+        countTap();
+        addCrystals(resolved.gain, true);
+      }
+      function tapCharacter(charId, clientX, clientY) {
+        var character = characterById(charId);
+        var resolved = resolveTapGain();
+        var gain = resolved.gain;
+        var crit = resolved.crit;
+        countTap();
         addCrystals(gain, true);
         if (tab === "home" && !selectedChar) spawnHearts(clientX, clientY, crit, gain);
         var pill = $("home-crystal");
@@ -4014,7 +4198,10 @@
       // each on its own individual timer. Owned clicker booster items
       // with an interval effect tick on the same clock, likewise
       // individually; gains that land on the same second add into one
-      // gain. After each tick the timers' progress is saved (see
+      // gain. Owned achievement cursors tick on the same clock too,
+      // each on its own timer, and a fired cursor performs an
+      // automatic tap instead of adding a fixed amount. After each
+      // tick the timers' progress is saved (see
       // persistIntervalProgress), so closing the page keeps every
       // effect's progress and reopening resumes counting from it;
       // a fired timer resets to 0.
@@ -4041,6 +4228,16 @@
           if (passiveTimers[key] >= item.intervalSec) {
             passiveTimers[key] = 0;
             gained += item.amount;
+          }
+        });
+        ACHIEVEMENT_ARTIFACTS.forEach(function (a) {
+          if (!ownsAchievementArtifact(a.id)) return;
+          var key = "achievement:" + a.id;
+          passiveTimers[key] = (passiveTimers[key] || 0) + 1;
+          ticked = true;
+          if (passiveTimers[key] >= a.intervalSec) {
+            passiveTimers[key] = 0;
+            autoTap();
           }
         });
         if (ticked) persistIntervalProgress();
@@ -4291,6 +4488,14 @@
           unlockInfo = null;
           renderUnlock();
         }
+      });
+      function closeAchievement() {
+        achievementInfo = achievementQueue.length ? achievementQueue.shift() : null;
+        renderAchievement();
+      }
+      $("achievement-close").addEventListener("click", closeAchievement);
+      $("achievement-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeAchievement();
       });
 
       $("home-talk").addEventListener("click", function () {
