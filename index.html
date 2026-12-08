@@ -3929,22 +3929,63 @@
       // its amount each time its tap counter completes a cycle), so
       // the result never depends on resolution order.
       // Owned clicker booster items stack into the same calculation.
-      // A fired tapBonus marks the tap as a "crit" for the floating
-      // gain text / heart effects.
+      // The gold "crit" presentation (gold hearts, yellow gain text,
+      // the "!") is decided separately from the gain itself: it fires
+      // only when this tap's total gain from tapBonus effects lands
+      // in the top 20% of the distribution of what one tap's tapBonus
+      // total can be, given the tapBonus effects active right now
+      // (see isCritTap). A tap whose tapBonus total is 0 is never a
+      // crit, and everyNTaps gains never count toward it.
       var tapCounters = {}; // "charId:index" / "item:id" -> taps counted toward n
+      // Probability that one tap's tapBonus total reaches at least
+      // `total`, over the independent rolls of the given effects.
+      // Computed by convolving each effect's two outcomes (misses for
+      // 0, hits for +amount) into a distribution over totals.
+      function tapBonusTailProbability(effects, total) {
+        var dist = { 0: 1 };
+        effects.forEach(function (e) {
+          var next = {};
+          Object.keys(dist).forEach(function (k) {
+            var sum = Number(k);
+            var p = dist[k];
+            next[sum] = (next[sum] || 0) + p * (1 - e.chance);
+            var hit = sum + e.amount;
+            next[hit] = (next[hit] || 0) + p * e.chance;
+          });
+          dist = next;
+        });
+        var tail = 0;
+        Object.keys(dist).forEach(function (k) {
+          if (Number(k) >= total) tail += dist[k];
+        });
+        return tail;
+      }
+      // A tap is a "crit" for presentation when its tapBonus total is
+      // positive and sits in the top 20% of the per-tap tapBonus
+      // distribution: the chance of reaching at least that total is
+      // at most 20%. The distribution is rebuilt from the currently
+      // active effects on every tap, so the bar moves on its own as
+      // passives unlock and items are gained — no matter how many
+      // chance effects are owned, gold shows on at most ~20% of taps.
+      function isCritTap(chanceEffects, chanceGain) {
+        if (!chanceEffects.length || chanceGain <= 0) return false;
+        return tapBonusTailProbability(chanceEffects, chanceGain) <= 0.2 + 1e-9;
+      }
       // Resolve one tap's crystal gain. Shared by manual taps and the
       // achievement cursors' automatic taps, so both are worth exactly
       // the same: base 20 plus every tap effect that fires.
       function resolveTapGain() {
         var gain = 20;
-        var crit = false;
+        var chanceEffects = []; // active tapBonus effects, for the crit check
+        var chanceGain = 0; // this tap's total from tapBonus effects only
         CHARACTERS.forEach(function (c) {
           (c.passives || []).forEach(function (passive, i) {
             if (!passiveActive(c, i)) return;
             if (passive.type === "tapBonus") {
+              chanceEffects.push(passive);
               if (Math.random() < passive.chance) {
                 gain += passive.amount;
-                crit = true;
+                chanceGain += passive.amount;
               }
             } else if (passive.type === "everyNTaps") {
               var key = c.id + ":" + i;
@@ -3959,9 +4000,10 @@
         CLICKER_ITEMS.forEach(function (item) {
           if (!ownsClickerItem(item.id)) return;
           if (item.type === "tapBonus") {
+            chanceEffects.push(item);
             if (Math.random() < item.chance) {
               gain += item.amount;
-              crit = true;
+              chanceGain += item.amount;
             }
           } else if (item.type === "everyNTaps") {
             var key = "item:" + item.id;
@@ -3972,7 +4014,7 @@
             }
           }
         });
-        return { gain: gain, crit: crit };
+        return { gain: gain, crit: isCritTap(chanceEffects, chanceGain) };
       }
       // Count one tap (manual or automatic) toward the lifetime total
       // and grant any achievement artifact whose threshold it just
