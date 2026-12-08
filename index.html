@@ -1386,9 +1386,17 @@
           // character is owned; effect 2 unlocks at affection MAX (Lv.6).
           // Future characters add their own pair in this same shape:
           //   type "interval": every intervalSec seconds, +amount crystals
-          //     while the page is open.
-          //   type "tapCrit": on tap, chance probability that the tap
-          //     yields amount crystals instead of 1.
+          //     while the page is open. Each effect keeps its own
+          //     individual timer; the elapsed seconds toward its next
+          //     firing are saved (state.intervalProgress), so closing
+          //     the page does not reset them — counting resumes from
+          //     the saved progress, and time spent away from the page
+          //     never counts.
+          //   type "tapBonus": on tap, chance probability of +amount
+          //     extra crystals on top of the tap's base gain of 1.
+          //     All tap effects are additive — no replacements, no
+          //     multipliers — so the result never depends on the
+          //     order effects are resolved in.
           //   type "everyNTaps": every n taps on a figure, +amount extra
           //     crystals on top of that tap's normal gain.
           passives: [
@@ -1400,11 +1408,11 @@
               desc: "10秒ごとに愛の結晶 +1（ページを開いている間、自動で加算）"
             },
             {
-              type: "tapCrit",
+              type: "tapBonus",
               chance: 0.1,
-              amount: 3,
+              amount: 1,
               name: "十年分の絆",
-              desc: "タップ時10%の確率で、そのタップの獲得が3結晶になる"
+              desc: "タップ時10%の確率で愛の結晶+1"
             }
           ],
           // Tutorial lines, shown one at a time in the SD popup. They are
@@ -1476,17 +1484,17 @@
           passives: [
             {
               type: "everyNTaps",
-              n: 5,
+              n: 20,
               amount: 1,
               name: "師匠の薫陶",
-              desc: "5タップごとに愛の結晶 +1"
+              desc: "20タップごとに愛の結晶 +1"
             },
             {
-              type: "tapCrit",
+              type: "tapBonus",
               chance: 0.05,
-              amount: 5,
+              amount: 2,
               name: "本気の指導",
-              desc: "タップ時5%の確率で、そのタップの獲得が5結晶になる"
+              desc: "タップ時5%の確率で愛の結晶+2"
             }
           ],
           guideLines: [
@@ -1553,18 +1561,18 @@
           ],
           passives: [
             {
-              type: "tapCrit",
+              type: "tapBonus",
               chance: 0.05,
-              amount: 3,
+              amount: 1,
               name: "ノリの良さ",
-              desc: "タップ時5%の確率で、そのタップの獲得が3結晶になる"
+              desc: "タップ時5%の確率で愛の結晶+1"
             },
             {
               type: "everyNTaps",
-              n: 3,
+              n: 10,
               amount: 1,
               name: "推しへの愛",
-              desc: "3タップごとに愛の結晶 +1"
+              desc: "10タップごとに愛の結晶 +1"
             }
           ],
           guideLines: [
@@ -1629,70 +1637,70 @@
       // Clicker booster items (20). Each is unique: once owned it never
       // drops again, and its effect stays active forever, stacking with
       // the characters' passives through the same three effect types
-      // (interval / tapCrit / everyNTaps) at roughly 1/20 of a character
+      // (interval / tapBonus / everyNTaps) at roughly 1/20 of a character
       // skill's strength. Each entry carries a small inline SVG icon in
       // the same style as the gacha item appearances above.
       // -------------------------------------------------------------------
       var CLICKER_ITEMS = [
-        { id: "hourglass", name: "小さな砂時計", type: "interval", intervalSec: 240, amount: 1,
+        { id: "hourglass", name: "小さな砂時計", type: "interval", intervalSec: 240, amount: 2,
           desc: "時々、結晶が落ちてくる小さな砂時計",
           svg: '<svg viewBox="0 0 100 100"><rect x="22" y="6" width="56" height="10" rx="3" fill="#8a5a2b"/><rect x="22" y="84" width="56" height="10" rx="3" fill="#8a5a2b"/><path d="M33 16h34v7c0 10-6 16-11 22 5 6 11 12 11 22v17H33V67c0-10 6-16 11-22-5-6-11-12-11-22z" fill="#bfe6f5" stroke="#7fb6cc" stroke-width="3"/><path d="M39 23h22c-1 6-4 10-8 14h-6c-4-4-7-8-8-14z" fill="#f2c14e"/><path d="M41 76c2.5-5 5.5-8 9-8s6.5 3 9 8z" fill="#f2c14e"/><path d="M50 40v14" stroke="#f2c14e" stroke-width="2.5"/></svg>' },
-        { id: "cracked-gem", name: "欠けた魔石", type: "interval", intervalSec: 180, amount: 1,
+        { id: "cracked-gem", name: "欠けた魔石", type: "interval", intervalSec: 270, amount: 2,
           desc: "欠けていても、ほんの少し魔力を集める石",
           svg: '<svg viewBox="0 0 100 100"><path d="M50 5 89 33 50 95 11 33z" fill="#b18cff" stroke="#7b4fd0" stroke-width="3"/><path d="M11 33h78M50 5 33 33l17 62M50 5l17 28-17 62" fill="none" stroke="#7b4fd0" stroke-width="2" opacity="0.55"/><path d="M63 9l-7 13 9 6-11 11" fill="none" stroke="#3d2470" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-        { id: "gear", name: "小さな歯車", type: "interval", intervalSec: 150, amount: 1, charId: "navi",
+        { id: "gear", name: "小さな歯車", type: "interval", intervalSec: 120, amount: 1, charId: "navi",
           desc: "ノアの整備箱に入っていた歯車。回るたびに結晶が少し",
           svg: '<svg viewBox="0 0 100 100"><g fill="#c7ccd4" stroke="#7d8590" stroke-width="2"><rect x="43" y="4" width="14" height="20" rx="3"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(45 50 50)"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(90 50 50)"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(135 50 50)"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(180 50 50)"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(225 50 50)"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(270 50 50)"/><rect x="43" y="4" width="14" height="20" rx="3" transform="rotate(315 50 50)"/></g><circle cx="50" cy="50" r="29" fill="#c7ccd4" stroke="#7d8590" stroke-width="2.5"/><circle cx="50" cy="50" r="11" fill="#241a10" stroke="#7d8590" stroke-width="2.5"/></svg>' },
-        { id: "spare-fan", name: "予備の冷却ファン", type: "tapCrit", chance: 0.01, amount: 2, charId: "navi",
+        { id: "spare-fan", name: "予備の冷却ファン", type: "tapBonus", chance: 0.004, amount: 1, charId: "navi",
           desc: "ノアの予備ファン。回ると時々、結晶が弾ける",
           svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#16283f" stroke="#3fd8f7" stroke-width="3"/><g fill="#9adcf0"><path d="M50 50c-3-14 1-25 10-31 7 10 3 25-10 31z"/><path d="M50 50c14-3 25 1 31 10-10 7-25 3-31-10z"/><path d="M50 50c3 14-1 25-10 31-7-10-3-25 10-31z"/><path d="M50 50c-14 3-25-1-31-10 10-7 25-3 31 10z"/></g><circle cx="50" cy="50" r="8" fill="#3fd8f7"/></svg>' },
-        { id: "moon-drop", name: "月の雫石", type: "interval", intervalSec: 120, amount: 1, charId: "lucia",
+        { id: "moon-drop", name: "月の雫石", type: "interval", intervalSec: 135, amount: 1, charId: "lucia",
           desc: "ルチアの工房にあった、月の光を溜める石",
           svg: '<svg viewBox="0 0 100 100"><path d="M68 6a37 37 0 1 0 26 56A29 29 0 0 1 68 6z" fill="#f2cf6b" stroke="#d9a91f" stroke-width="2.5"/><path d="M50 56c6.5 8.5 10 13 10 18.5a10 10 0 1 1-20 0C40 69 43.5 64.5 50 56z" fill="#7cc7e8" stroke="#4a9ec4" stroke-width="2.5"/></svg>' },
-        { id: "stardust-bottle", name: "星屑の小瓶", type: "tapCrit", chance: 0.005, amount: 5, charId: "lucia",
+        { id: "stardust-bottle", name: "星屑の小瓶", type: "tapBonus", chance: 0.001, amount: 4, charId: "lucia",
           desc: "ルチアが集めた星の欠片。稀に大きく弾ける",
           svg: '<svg viewBox="0 0 100 100"><rect x="42" y="5" width="16" height="12" rx="3" fill="#7a4b21"/><path d="M38 17h24v10c10 6 15 15 15 28 0 21-12 35-27 35S23 76 23 55c0-13 5-22 15-28z" fill="#2c3a6e" stroke="#8fa3e8" stroke-width="3"/><path d="M50 42l3.2 6.9 7.5.9-5.5 5.1 1.5 7.4L50 58.7l-6.7 3.6 1.5-7.4-5.5-5.1 7.5-.9z" fill="#ffd94d"/><circle cx="37" cy="73" r="2.6" fill="#ffe98a"/><circle cx="63" cy="77" r="2.2" fill="#ffe98a"/><circle cx="59" cy="33" r="2" fill="#cfe0ff"/></svg>' },
-        { id: "scrunchie", name: "お気に入りのシュシュ", type: "everyNTaps", n: 80, amount: 1, charId: "akari",
+        { id: "scrunchie", name: "お気に入りのシュシュ", type: "everyNTaps", n: 250, amount: 1, charId: "akari",
           desc: "アカリのポニーテールを結ぶシュシュ",
           svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="29" fill="none" stroke="#e7548a" stroke-width="11" opacity="0.5"/><circle cx="50" cy="52" r="29" fill="none" stroke="#ff8fab" stroke-width="17" stroke-dasharray="7.5 5.5" stroke-linecap="round"/><circle cx="50" cy="23" r="7" fill="#e7548a"/></svg>' },
-        { id: "pull-tab", name: "プルタブ", type: "tapCrit", chance: 0.02, amount: 2, charId: "akari",
+        { id: "pull-tab", name: "プルタブ", type: "tapBonus", chance: 0.004, amount: 1, charId: "akari",
           desc: "アカリの缶ジュースのプルタブ。集めると良いことがある",
           svg: '<svg viewBox="0 0 100 100"><path d="M50 5c13 0 22 9 22 22 0 8-3 13-6 19-3 6-4 10-4 17v8c0 13-5 24-12 24S38 84 38 71v-8c0-7-1-11-4-17-3-6-6-11-6-19C28 14 37 5 50 5z" fill="#c7ccd4" stroke="#7d8590" stroke-width="3"/><ellipse cx="50" cy="29" rx="10" ry="13" fill="#241a10"/><circle cx="50" cy="76" r="6" fill="#241a10"/></svg>' },
-        { id: "bond-cord", name: "絆の紐", type: "everyNTaps", n: 100, amount: 1,
+        { id: "bond-cord", name: "絆の紐", type: "everyNTaps", n: 500, amount: 2,
           desc: "結ぶと絆が深まるという紐",
           svg: '<svg viewBox="0 0 100 100"><path d="M50 48C35 28 14 31 15 47c1 15 22 17 35 1z" fill="#e7548a"/><path d="M50 48c15-20 36-17 35-1-1 15-22 17-35 1z" fill="#ff7d9c"/><path d="M45 55 33 90M55 55l12 35" fill="none" stroke="#e7548a" stroke-width="7" stroke-linecap="round"/><rect x="41" y="40" width="18" height="17" rx="4" fill="#c93a6b"/></svg>' },
-        { id: "feather-pen", name: "羽根ペン", type: "tapCrit", chance: 0.01, amount: 3,
+        { id: "feather-pen", name: "羽根ペン", type: "tapBonus", chance: 0.002, amount: 2,
           desc: "記録の羽根ペン。時々結晶が弾ける",
           svg: '<svg viewBox="0 0 100 100"><path d="M80 6C54 11 31 31 23 62c-2 7-1 12 2 15 3 3 8 3 15 1 29-7 50-27 57-52 2-8 1-14-2-17C92 6 87 5 80 6z" fill="#eef3f8" stroke="#aebfd0" stroke-width="3"/><path d="M27 82C41 57 60 36 88 18" fill="none" stroke="#8fa6ba" stroke-width="3.5" stroke-linecap="round"/><path d="M41 63h14M50 50h14M60 37h13" stroke="#c3d2e0" stroke-width="3" stroke-linecap="round"/></svg>' },
-        { id: "compass", name: "古びた羅針盤", type: "interval", intervalSec: 200, amount: 1,
-          desc: "かつて大陸を渡った召喚士の羅針盤。200秒ごとに、針の示す先で愛の結晶が1つ光る",
+        { id: "compass", name: "古びた羅針盤", type: "interval", intervalSec: 120, amount: 1,
+          desc: "かつて大陸を渡った召喚士の羅針盤。120秒ごとに、針の示す先で愛の結晶が1つ光る",
           svg: '<svg viewBox="0 0 100 100"><rect x="45" y="2" width="10" height="10" rx="3" fill="#a8742a"/><circle cx="50" cy="54" r="38" fill="#f6ecd4" stroke="#b8862e" stroke-width="5"/><circle cx="50" cy="54" r="30" fill="none" stroke="#d9c391" stroke-width="2"/><path d="M50 30l8 24-8 24-8-24z" fill="#d8544f"/><path d="M50 78l-8-24h16z" fill="#5b7a99"/><circle cx="50" cy="54" r="5" fill="#8a5a2b"/></svg>' },
-        { id: "telescope", name: "星見の単眼鏡", type: "interval", intervalSec: 300, amount: 2,
-          desc: "星読みの召喚士が愛用した単眼鏡。300秒ごとに、星明かりが愛の結晶を2つ運んでくる",
+        { id: "telescope", name: "星見の単眼鏡", type: "interval", intervalSec: 270, amount: 2,
+          desc: "星読みの召喚士が愛用した単眼鏡。270秒ごとに、星明かりが愛の結晶を2つ運んでくる",
           svg: '<svg viewBox="0 0 100 100"><g transform="rotate(-24 50 50)"><rect x="10" y="40" width="52" height="20" rx="6" fill="#8a5a2b"/><rect x="58" y="36" width="16" height="28" rx="5" fill="#b8862e"/><rect x="74" y="42" width="16" height="16" rx="4" fill="#3f6d8e"/><circle cx="82" cy="50" r="5" fill="#9adcf0"/></g><path d="M24 14l2.2 5.4 5.4 2.2-5.4 2.2L24 29.2l-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#ffd94d"/></svg>' },
-        { id: "mana-drop", name: "魔力の雫", type: "interval", intervalSec: 210, amount: 1,
-          desc: "指先に集まる魔力を雫に変えたもの。210秒ごとに零れ落ち、愛の結晶が1つ生まれる",
+        { id: "mana-drop", name: "魔力の雫", type: "interval", intervalSec: 135, amount: 1,
+          desc: "指先に集まる魔力を雫に変えたもの。135秒ごとに零れ落ち、愛の結晶が1つ生まれる",
           svg: '<svg viewBox="0 0 100 100"><path d="M50 6c13 19 23 31 23 45a23 23 0 1 1-46 0c0-14 10-26 23-45z" fill="#9a6fe0" stroke="#6d3fc4" stroke-width="3"/><ellipse cx="41" cy="52" rx="5" ry="9" fill="#d9c6ff" opacity="0.85" transform="rotate(-16 41 52)"/><path d="M76 64l1.8 4.6 4.6 1.8-4.6 1.8L76 76.8l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#c9a8ff"/></svg>' },
-        { id: "journey-lamp", name: "旅の灯火", type: "interval", intervalSec: 260, amount: 1,
-          desc: "旅の夜道を照らし続ける小さな灯火。260秒ごとに、灯りに集まる想いが愛の結晶1つになる",
+        { id: "journey-lamp", name: "旅の灯火", type: "interval", intervalSec: 260, amount: 2,
+          desc: "旅の夜道を照らし続ける小さな灯火。260秒ごとに、灯りに集まる想いが愛の結晶2つになる",
           svg: '<svg viewBox="0 0 100 100"><path d="M50 8c8 11 12 17 12 24a12 12 0 1 1-24 0c0-7 4-13 12-24z" fill="#ffb340" stroke="#e07f1f" stroke-width="2.5"/><path d="M50 24c4 6 6 9 6 13a6 6 0 1 1-12 0c0-4 2-7 6-13z" fill="#ffe9a8"/><rect x="30" y="52" width="40" height="9" rx="3" fill="#8a5a2b"/><path d="M34 61h32l5 25a5 5 0 0 1-5 6H34a5 5 0 0 1-5-6z" fill="#6b4423"/></svg>' },
-        { id: "mini-lantern", name: "小さなランタン", type: "everyNTaps", n: 90, amount: 1,
-          desc: "腰に提げる小さなランタン。90タップごとに灯りが揺れて、愛の結晶が1つ零れる",
+        { id: "mini-lantern", name: "小さなランタン", type: "everyNTaps", n: 250, amount: 1,
+          desc: "腰に提げる小さなランタン。250タップごとに灯りが揺れて、愛の結晶が1つ零れる",
           svg: '<svg viewBox="0 0 100 100"><path d="M36 15a14 10 0 0 1 28 0" fill="none" stroke="#5b6670" stroke-width="4"/><rect x="32" y="20" width="36" height="8" rx="3" fill="#5b6670"/><path d="M28 28h44v44a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z" fill="#ffdf9e" stroke="#c98a2d" stroke-width="3"/><path d="M50 40c6 8 9 12 9 17a9 9 0 1 1-18 0c0-5 3-9 9-17z" fill="#ff9d2e"/><rect x="28" y="80" width="44" height="7" rx="3" fill="#5b6670"/></svg>' },
-        { id: "canteen", name: "旅人の水筒", type: "everyNTaps", n: 150, amount: 2,
-          desc: "遠征の供に欠かせない水筒。150タップごとに、水面のきらめきが愛の結晶2つに変わる",
+        { id: "canteen", name: "旅人の水筒", type: "everyNTaps", n: 500, amount: 2,
+          desc: "遠征の供に欠かせない水筒。500タップごとに、水面のきらめきが愛の結晶2つに変わる",
           svg: '<svg viewBox="0 0 100 100"><rect x="41" y="6" width="18" height="11" rx="3" fill="#7d8590"/><path d="M38 17h24v7c11 5 17 15 17 29 0 21-11 37-29 37S21 74 21 53c0-14 6-24 17-29z" fill="#5f8f6a" stroke="#3c5f46" stroke-width="3"/><path d="M21 52h58" stroke="#3c5f46" stroke-width="3" opacity="0.6"/><ellipse cx="50" cy="66" rx="12" ry="9" fill="#8fbc9c"/><path d="M59 8c10 3 16 10 18 20" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/></svg>' },
-        { id: "worn-gloves", name: "使い込んだ手袋", type: "everyNTaps", n: 110, amount: 1,
-          desc: "召喚の指先を守ってきた革手袋。110タップごとに、手のひらに愛の結晶が1つ残る",
+        { id: "worn-gloves", name: "使い込んだ手袋", type: "everyNTaps", n: 270, amount: 1,
+          desc: "召喚の指先を守ってきた革手袋。270タップごとに、手のひらに愛の結晶が1つ残る",
           svg: '<svg viewBox="0 0 100 100"><path d="M38 92V46a7 7 0 0 1 14 0V32a7 7 0 0 1 14 0v14c8-6 13-7 16-4 3 4 0 9-5 14-4 4-6 8-6 13v23z" fill="#a9805a" stroke="#75552f" stroke-width="3" stroke-linejoin="round"/><path d="M38 78h33" stroke="#75552f" stroke-width="3"/><rect x="35" y="86" width="39" height="10" rx="4" fill="#75552f"/></svg>' },
-        { id: "silver-bell", name: "銀の鈴", type: "tapCrit", chance: 0.01, amount: 2,
-          desc: "澄んだ音色で旅の安全を知らせる銀の鈴。タップ時1%で、愛の結晶が2つ弾ける",
+        { id: "silver-bell", name: "銀の鈴", type: "tapBonus", chance: 0.004, amount: 1,
+          desc: "澄んだ音色で旅の安全を知らせる銀の鈴。タップ時0.4%で愛の結晶+1",
           svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="13" r="6" fill="none" stroke="#9aa7b1" stroke-width="4"/><path d="M50 19c15 0 24 12 24 28 0 9 3 15 7 21H19c4-6 7-12 7-21 0-16 9-28 24-28z" fill="#dfe6ec" stroke="#9aa7b1" stroke-width="3"/><path d="M27 47h46" stroke="#9aa7b1" stroke-width="3"/><circle cx="50" cy="77" r="7" fill="#b8c4cd" stroke="#8b98a3" stroke-width="2.5"/><path d="M76 20l1.8 4.6 4.6 1.8-4.6 1.8L76 32.8l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#ffffff"/></svg>' },
-        { id: "clover-bookmark", name: "四葉のしおり", type: "tapCrit", chance: 0.005, amount: 4,
-          desc: "旅の書の頁に挟まれた四葉のしおり。タップ時0.5%で幸運が舞い、愛の結晶が4つ弾ける",
+        { id: "clover-bookmark", name: "四葉のしおり", type: "tapBonus", chance: 0.002, amount: 2,
+          desc: "旅の書の頁に挟まれた四葉のしおり。タップ時0.2%で幸運が舞い、愛の結晶+2",
           svg: '<svg viewBox="0 0 100 100"><path d="M36 4h28v58l-14-10-14 10z" fill="#e7548a" stroke="#c23a6e" stroke-width="3" stroke-linejoin="round"/><g fill="#57b06a" stroke="#35794a" stroke-width="2"><circle cx="43" cy="24" r="8"/><circle cx="57" cy="24" r="8"/><circle cx="43" cy="38" r="8"/><circle cx="57" cy="38" r="8"/></g><path d="M50 44c0 8-3 13-7 17" fill="none" stroke="#35794a" stroke-width="3" stroke-linecap="round"/></svg>' },
-        { id: "moon-fragment", name: "月光の欠片", type: "tapCrit", chance: 0.02, amount: 1,
-          desc: "月光を閉じ込めた小さな欠片。タップ時2%で淡く瞬き、愛の結晶が1つ弾ける",
+        { id: "moon-fragment", name: "月光の欠片", type: "tapBonus", chance: 0.004, amount: 1,
+          desc: "月光を閉じ込めた小さな欠片。タップ時0.4%で淡く瞬き、愛の結晶+1",
           svg: '<svg viewBox="0 0 100 100"><path d="M63 6a36 36 0 1 0 25 58A28 28 0 0 1 63 6z" fill="#f2d06b" stroke="#cfa32e" stroke-width="2.5"/><path d="M34 66l12-6 8 12-8 14-14-6z" fill="#bfe3f7" stroke="#6fa8c9" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 68l1.6 4.2 4.2 1.6-4.2 1.6L78 79.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#ffe98a"/></svg>' }
       ];
       function clickerItemById(itemId) {
@@ -1722,9 +1730,9 @@
       // character passives' desc fields.
       function clickerEffectText(item) {
         if (item.type === "interval") return item.intervalSec + "秒ごとに愛の結晶 +" + item.amount;
-        if (item.type === "tapCrit") {
+        if (item.type === "tapBonus") {
           var pct = parseFloat((item.chance * 100).toFixed(2));
-          return "タップ時" + pct + "%の確率で、そのタップの獲得が" + item.amount + "結晶になる";
+          return "タップ時" + pct + "%の確率で愛の結晶+" + item.amount;
         }
         return item.n + "タップごとに愛の結晶 +" + item.amount;
       }
@@ -1912,6 +1920,16 @@
           // shards[id] = accumulated shards of an unowned character.
           shards: {},
           crystals: 0,
+          // intervalProgress: per-effect elapsed seconds toward the
+          // next firing of each time-based (interval) effect, keyed
+          // "charId:index" for character passives and "item:id" for
+          // booster items. Each effect keeps its own individual timer;
+          // the progress is saved with the rest of the state so
+          // closing the game does not reset it, and counting resumes
+          // from the saved value when the game is reopened. Time
+          // accrues only while the page is open, and a fired effect's
+          // progress returns to 0 (its entry is dropped from this map).
+          intervalProgress: {},
           affectionItems: 0,
           // clickerItems: ids of owned booster items (each at most once).
           // Saves from before the booster system have no such field and
@@ -1935,6 +1953,22 @@
           updatedAt: 0,
           autoFullscreen: true
         };
+      }
+      // Map of every time-based (interval) effect's timer key to its
+      // interval length in seconds: "charId:index" for character
+      // passives, "item:id" for booster items. Used to validate saved
+      // interval progress in stateFromData.
+      function intervalEffectSecs() {
+        var map = {};
+        CHARACTERS.forEach(function (c) {
+          (c.passives || []).forEach(function (p, i) {
+            if (p.type === "interval") map[c.id + ":" + i] = p.intervalSec;
+          });
+        });
+        CLICKER_ITEMS.forEach(function (item) {
+          if (item.type === "interval") map["item:" + item.id] = item.intervalSec;
+        });
+        return map;
       }
       // Builds a clean state (with every migration applied) from a raw
       // save object. Used both for the local save and for a save pulled
@@ -1972,6 +2006,21 @@
               }
               if (typeof data.affectionItems === "number") {
                 state.affectionItems = Math.max(0, Math.floor(data.affectionItems));
+              }
+              if (data.intervalProgress && typeof data.intervalProgress === "object") {
+                var intervalSecs = intervalEffectSecs();
+                Object.keys(data.intervalProgress).forEach(function (key) {
+                  var v = data.intervalProgress[key];
+                  if (typeof v === "number" && intervalSecs[key]) {
+                    // Keep only whole seconds strictly below the
+                    // interval length: a value at or past it would
+                    // already have fired (and reset to 0).
+                    var whole = Math.floor(v);
+                    if (whole > 0) {
+                      state.intervalProgress[key] = Math.min(whole, intervalSecs[key] - 1);
+                    }
+                  }
+                });
               }
               if (Array.isArray(data.clickerItems)) {
                 data.clickerItems.forEach(function (id) {
@@ -2157,6 +2206,7 @@
         next.updatedAt = Math.max(remoteUpdatedAt || 0, next.updatedAt || 0);
         syncApplyingRemote = true;
         state = next;
+        resetPassiveTimersFromState();
         writeLocalState();
         syncApplyingRemote = false;
         render();
@@ -2401,7 +2451,33 @@
       var gachaResults = null; // last 10連 pull: array of outcome objects
       var gachaPulling = false;
       var unlockInfo = null; // { character, passive } shown in the unlock modal
-      var passiveTimers = {}; // "charId:index" -> seconds elapsed
+      var passiveTimers = {}; // "charId:index" / "item:id" -> seconds elapsed toward the next interval firing
+      // Restore the saved per-effect progress, so each interval timer
+      // picks up where it left off instead of restarting from zero.
+      function resetPassiveTimersFromState() {
+        passiveTimers = {};
+        Object.keys(state.intervalProgress).forEach(function (key) {
+          passiveTimers[key] = state.intervalProgress[key];
+        });
+      }
+      resetPassiveTimersFromState();
+      // Mirror the live timers into the save (dropping effects that
+      // are back at 0) and write it to local storage. This is a
+      // local-only write: it must not bump updatedAt or schedule a
+      // sync push, since it runs once per second while the page is
+      // open. The progress still reaches the sync relay with the next
+      // regular saveState(), which serializes the whole state.
+      function persistIntervalProgress() {
+        var saved = {};
+        Object.keys(passiveTimers).forEach(function (key) {
+          if (passiveTimers[key] > 0) saved[key] = passiveTimers[key];
+        });
+        state.intervalProgress = saved;
+        writeLocalState();
+      }
+      // Flush the timers once more when the page goes away, so the
+      // latest second of progress is not lost on close.
+      window.addEventListener("pagehide", persistIntervalProgress);
 
       function favoriteCharacter() {
         for (var i = 0; i < CHARACTERS.length; i++) {
@@ -3193,10 +3269,15 @@
       }
 
       // Tapping the favourite on the home screen: crystals only, never
-      // affection. Every owned character's passives apply to the tap:
-      // tapCrit can replace the tap's gain, and everyNTaps adds its
-      // amount on top each time its tap counter completes a cycle.
+      // affection. Every owned character's passives apply to the tap.
+      // All tap effects are additive — no replacements, no
+      // multipliers: the gain is the base 1 plus the sum of every
+      // effect that fires (tapBonus rolls its chance; everyNTaps adds
+      // its amount each time its tap counter completes a cycle), so
+      // the result never depends on resolution order.
       // Owned clicker booster items stack into the same calculation.
+      // A fired tapBonus marks the tap as a "crit" for the floating
+      // gain text / heart effects.
       var tapCounters = {}; // "charId:index" / "item:id" -> taps counted toward n
       function tapCharacter(charId, clientX, clientY) {
         var character = characterById(charId);
@@ -3205,9 +3286,9 @@
         CHARACTERS.forEach(function (c) {
           (c.passives || []).forEach(function (passive, i) {
             if (!passiveActive(c, i)) return;
-            if (passive.type === "tapCrit") {
-              if (Math.random() < passive.chance && passive.amount > gain) {
-                gain = passive.amount;
+            if (passive.type === "tapBonus") {
+              if (Math.random() < passive.chance) {
+                gain += passive.amount;
                 crit = true;
               }
             } else if (passive.type === "everyNTaps") {
@@ -3222,9 +3303,9 @@
         });
         CLICKER_ITEMS.forEach(function (item) {
           if (!ownsClickerItem(item.id)) return;
-          if (item.type === "tapCrit") {
-            if (Math.random() < item.chance && item.amount > gain) {
-              gain = item.amount;
+          if (item.type === "tapBonus") {
+            if (Math.random() < item.chance) {
+              gain += item.amount;
               crit = true;
             }
           } else if (item.type === "everyNTaps") {
@@ -3426,16 +3507,23 @@
         startPull(MULTI_PULL_COUNT);
       }
 
-      // Interval passives tick once per second while the page is open.
-      // Owned clicker booster items with an interval effect tick on the
-      // same clock and add into the same gain.
+      // Interval passives tick once per second while the page is open,
+      // each on its own individual timer. Owned clicker booster items
+      // with an interval effect tick on the same clock, likewise
+      // individually; gains that land on the same second add into one
+      // gain. After each tick the timers' progress is saved (see
+      // persistIntervalProgress), so closing the page keeps every
+      // effect's progress and reopening resumes counting from it;
+      // a fired timer resets to 0.
       window.setInterval(function () {
         var gained = 0;
+        var ticked = false;
         CHARACTERS.forEach(function (c) {
           (c.passives || []).forEach(function (passive, i) {
             if (passive.type !== "interval" || !passiveActive(c, i)) return;
             var key = c.id + ":" + i;
             passiveTimers[key] = (passiveTimers[key] || 0) + 1;
+            ticked = true;
             if (passiveTimers[key] >= passive.intervalSec) {
               passiveTimers[key] = 0;
               gained += passive.amount;
@@ -3446,11 +3534,13 @@
           if (item.type !== "interval" || !ownsClickerItem(item.id)) return;
           var key = "item:" + item.id;
           passiveTimers[key] = (passiveTimers[key] || 0) + 1;
+          ticked = true;
           if (passiveTimers[key] >= item.intervalSec) {
             passiveTimers[key] = 0;
             gained += item.amount;
           }
         });
+        if (ticked) persistIntervalProgress();
         if (gained > 0) addCrystals(gained, true);
       }, 1000);
 
