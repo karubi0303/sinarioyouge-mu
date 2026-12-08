@@ -3978,18 +3978,22 @@
       // the result never depends on resolution order.
       // Owned clicker booster items stack into the same calculation.
       // The gold "crit" presentation (gold hearts, yellow gain text,
-      // the "!") is decided separately from the gain itself: it fires
-      // only when this tap's total gain from tapBonus effects lands
-      // in the top 20% of the distribution of what one tap's tapBonus
-      // total can be, given the tapBonus effects active right now
-      // (see isCritTap). A tap whose tapBonus total is 0 is never a
-      // crit, and everyNTaps gains never count toward it.
+      // the "!") is decided separately from the gain itself. The bar
+      // is a fixed line: the 95th percentile of the distribution of
+      // what one tap's tapBonus total can be, given the tapBonus
+      // effects active right now — chance effects only, never the
+      // everyNTaps amounts (see critLineFor). A tap is a crit when
+      // the bonus it actually gained — tapBonus hits plus any
+      // everyNTaps amounts that fired, base 20 excluded — reaches
+      // that line. A tap whose bonus total is 0 is never a crit, and
+      // with no tapBonus effect active there is no line at all, so
+      // gold never shows.
       var tapCounters = {}; // "charId:index" / "item:id" -> taps counted toward n
-      // Probability that one tap's tapBonus total reaches at least
-      // `total`, over the independent rolls of the given effects.
+      // Distribution of one tap's tapBonus total over the independent
+      // rolls of the given effects, as a map of total -> probability.
       // Computed by convolving each effect's two outcomes (misses for
       // 0, hits for +amount) into a distribution over totals.
-      function tapBonusTailProbability(effects, total) {
+      function tapBonusDistribution(effects) {
         var dist = { 0: 1 };
         effects.forEach(function (e) {
           var next = {};
@@ -4002,22 +4006,34 @@
           });
           dist = next;
         });
-        var tail = 0;
-        Object.keys(dist).forEach(function (k) {
-          if (Number(k) >= total) tail += dist[k];
-        });
-        return tail;
+        return dist;
       }
-      // A tap is a "crit" for presentation when its tapBonus total is
-      // positive and sits in the top 20% of the per-tap tapBonus
-      // distribution: the chance of reaching at least that total is
-      // at most 20%. The distribution is rebuilt from the currently
-      // active effects on every tap, so the bar moves on its own as
-      // passives unlock and items are gained — no matter how many
-      // chance effects are owned, gold shows on at most ~20% of taps.
-      function isCritTap(chanceEffects, chanceGain) {
-        if (!chanceEffects.length || chanceGain <= 0) return false;
-        return tapBonusTailProbability(chanceEffects, chanceGain) <= 0.2 + 1e-9;
+      // The crit line: the 95th percentile of the tapBonus-total
+      // distribution — the smallest total that at least 95% of taps
+      // stay at or below, i.e. the top-5% point. Only chance effects
+      // set the line; fixed everyNTaps amounts never raise or lower
+      // it. Rebuilt from the currently active effects on every tap,
+      // so the bar moves on its own as passives unlock and items are
+      // gained.
+      function critLineFor(effects) {
+        var dist = tapBonusDistribution(effects);
+        var totals = Object.keys(dist).map(Number).sort(function (a, b) { return a - b; });
+        var cumulative = 0;
+        for (var i = 0; i < totals.length; i++) {
+          cumulative += dist[totals[i]];
+          if (cumulative >= 0.95 - 1e-9) return totals[i];
+        }
+        return totals[totals.length - 1];
+      }
+      // A tap is a "crit" for presentation when the bonus it actually
+      // gained — tapBonus hits plus everyNTaps amounts that fired,
+      // base 20 excluded — is positive and reaches the crit line set
+      // by the chance effects alone. So a fixed-amount overlap can
+      // turn gold too, as long as it clears the chance-only bar.
+      // With no tapBonus effect active there is no line and no crit.
+      function isCritTap(chanceEffects, bonusTotal) {
+        if (!chanceEffects.length || bonusTotal <= 0) return false;
+        return bonusTotal >= critLineFor(chanceEffects);
       }
       // Resolve one tap's crystal gain. Shared by manual taps and the
       // achievement cursors' automatic taps, so both are worth exactly
@@ -4026,6 +4042,7 @@
         var gain = 20;
         var chanceEffects = []; // active tapBonus effects, for the crit check
         var chanceGain = 0; // this tap's total from tapBonus effects only
+        var fixedGain = 0; // this tap's total from everyNTaps effects only
         CHARACTERS.forEach(function (c) {
           (c.passives || []).forEach(function (passive, i) {
             if (!passiveActive(c, i)) return;
@@ -4041,6 +4058,7 @@
               if (tapCounters[key] >= passive.n) {
                 tapCounters[key] = 0;
                 gain += passive.amount;
+                fixedGain += passive.amount;
               }
             }
           });
@@ -4059,10 +4077,11 @@
             if (tapCounters[key] >= item.n) {
               tapCounters[key] = 0;
               gain += item.amount;
+              fixedGain += item.amount;
             }
           }
         });
-        return { gain: gain, crit: isCritTap(chanceEffects, chanceGain) };
+        return { gain: gain, crit: isCritTap(chanceEffects, chanceGain + fixedGain) };
       }
       // Count one tap (manual or automatic) toward the lifetime total
       // and grant any achievement artifact whose threshold it just
