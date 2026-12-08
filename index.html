@@ -1666,16 +1666,18 @@
         return level;
       }
       // -------------------------------------------------------------------
-      // Scenario unlocking: read chain (all characters share the shape).
-      //   通常1話: unlocked by owning the character.
-      //   通常2話: read 通常1話.
-      //   エロ1話: read 通常2話 + affection Lv.3.
-      //   通常3話: read 通常2話.
-      //   通常4話: read 通常3話.
-      //   エロ2話: read 通常4話 + affection Lv.6 (MAX).
-      // requiredLevel on each SCENARIOS entry now only carries the
-      // affection requirement for ero episodes (and the old level for
-      // the save migration in loadState); normal episodes ignore it.
+      // Scenario unlocking: EVERY episode needs BOTH conditions (all
+      // characters share the shape) — the affection level in
+      // requiredLevel AND the read chain below.
+      //   通常1話: affection Lv.1 + owning the character (no chain).
+      //   通常2話: affection Lv.2 + read 通常1話.
+      //   エロ1話: affection Lv.3 + read 通常2話.
+      //   通常3話: affection Lv.4 + read 通常2話.
+      //   通常4話: affection Lv.5 + read 通常3話.
+      //   エロ2話: affection Lv.6 (MAX) + read 通常4話.
+      // Episodes a previous save had already unlocked under the old
+      // chain-only rule stay unlocked via grandfatheredScenarios (see
+      // the migration in loadState), so nothing readable locks again.
       // -------------------------------------------------------------------
       var SCENARIO_CHAIN = { s1: null, s2: "s1", e1: "s2", s3: "s2", s4: "s3", e2: "s4" };
       var SCENARIO_SHORT = { s1: "通常第1話", s2: "通常第2話", e1: "エロ第1話", s3: "通常第3話", s4: "通常第4話", e2: "エロ第2話" };
@@ -1694,15 +1696,19 @@
         }
       }
       // Returns { unlocked, chainOk, affectionOk, prereqKey } for display
-      // and gating. affectionOk only applies to ero episodes.
+      // and gating. Both conditions apply to every episode, normal and
+      // ero alike; grandfathered episodes (unlocked in an older save)
+      // stay unlocked regardless.
       function scenarioUnlockState(scenario) {
         var key = scenarioKey(scenario);
         var prereqKey = SCENARIO_CHAIN[key];
         var chainOk = !prereqKey || isScenarioRead(scenario.charId + "-" + prereqKey);
-        var affectionOk = scenario.kind !== "ero" ||
+        var affectionOk =
           levelFor(progressFor(scenario.charId).affection) >= scenario.requiredLevel;
+        var grandfathered = Boolean(state && state.grandfatheredScenarios &&
+          state.grandfatheredScenarios.indexOf(scenario.id) >= 0);
         return {
-          unlocked: isOwned(scenario.charId) && chainOk && affectionOk,
+          unlocked: isOwned(scenario.charId) && (grandfathered || (chainOk && affectionOk)),
           chainOk: chainOk,
           affectionOk: affectionOk,
           prereqKey: prereqKey
@@ -1751,6 +1757,11 @@
           // unlocking follows the read chain (see scenarioUnlockState),
           // so this list is the chain's progress and must persist.
           readScenarios: [],
+          // grandfatheredScenarios: ids a previous save had already
+          // unlocked under the old chain-only rule. Filled once by the
+          // migration in loadState; those episodes stay unlocked even
+          // if the new affection condition is not met yet.
+          grandfatheredScenarios: [],
           guideSeen: false,
           autoFullscreen: true
         };
@@ -1817,6 +1828,35 @@
                     if (state.readScenarios.indexOf(s.id) < 0) {
                       state.readScenarios.push(s.id);
                     }
+                  }
+                });
+              }
+              if (Array.isArray(data.grandfatheredScenarios)) {
+                data.grandfatheredScenarios.forEach(function (id) {
+                  var known = false;
+                  SCENARIOS.forEach(function (s) { if (s.id === id) known = true; });
+                  if (known && state.grandfatheredScenarios.indexOf(id) < 0) {
+                    state.grandfatheredScenarios.push(id);
+                  }
+                });
+              } else if (Array.isArray(data.readScenarios)) {
+                // Migration from the chain-only unlocking (normal
+                // episodes needed no affection level): any episode that
+                // was unlocked under that rule stays unlocked, so the
+                // new affection condition never locks a readable
+                // episode. Runs once — the result is saved back as
+                // grandfatheredScenarios.
+                SCENARIOS.forEach(function (s) {
+                  var p = state.progress[s.charId];
+                  if (!p || !p.owned) return;
+                  var prereqKey = SCENARIO_CHAIN[scenarioKey(s)];
+                  var chainOk = !prereqKey ||
+                    state.readScenarios.indexOf(s.charId + "-" + prereqKey) >= 0;
+                  var oldAffectionOk = s.kind !== "ero" ||
+                    levelFor(p.affection) >= s.requiredLevel;
+                  if (chainOk && oldAffectionOk &&
+                      state.grandfatheredScenarios.indexOf(s.id) < 0) {
+                    state.grandfatheredScenarios.push(s.id);
                   }
                 });
               }
@@ -2433,10 +2473,10 @@
           var updateReadStatus = function () {
             if (!statusEl) return;
             if (isScenarioRead(readingId)) {
-              statusEl.textContent = "読了済み（次の話が解放されます）";
+              statusEl.textContent = "読了済み";
               statusEl.classList.add("done");
             } else {
-              statusEl.textContent = "最後まで読むと読了になり、次の話が解放されます";
+              statusEl.textContent = "最後まで読むと読了になります";
               statusEl.classList.remove("done");
             }
           };
