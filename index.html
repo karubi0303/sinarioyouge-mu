@@ -4025,11 +4025,10 @@
         var passivesHTML = '<p class="p-title">所持パッシブ（クリッカー強化）</p>';
         (character.passives || []).forEach(function (passive, i) {
           var active = passiveActive(character, i);
+          // 効果3（季節衣装の第3スキル）は、衣装を入手するまで
+          // スキル欄に一切表示しない（バッジ・予告表示も無し）。
+          if (i === 2 && !active) return;
           var lockedLabel = "好感度MAXで解放";
-          if (i === 2) {
-            var costume = costumeFor(character.id);
-            lockedLabel = "衣装『" + (costume ? costume.name : "") + "』の入手で解放";
-          }
           passivesHTML +=
             '<div class="passive-row"><span class="p-badge ' + (active ? "on" : "locked") + '">' +
             (active ? "有効" : lockedLabel) + "</span>" +
