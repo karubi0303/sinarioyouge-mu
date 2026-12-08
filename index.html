@@ -723,6 +723,8 @@
       }
       .relic-codex { width:100%; }
       .relic-codex .g-title { margin:0 0 0.5rem; font-family:var(--font-game); font-size:0.82rem; font-weight:800; color:var(--dim); text-align:center; }
+      .relic-codex .r-sec-count { font-size:0.72rem; font-weight:700; color:var(--dim); white-space:nowrap; }
+      .relic-codex .r-char-head { margin:0.85rem 0 0.05rem; font-family:var(--font-game); font-size:0.8rem; font-weight:800; text-align:left; }
       .relic-row {
         display:flex; align-items:center; gap:0.7rem; border-radius:0.8rem; border:1px solid var(--border);
         background:rgba(0,0,0,0.3); padding:0.5rem 0.7rem; margin-top:0.45rem; text-align:left;
@@ -3684,14 +3686,39 @@
       }
 
       // The artifact codex （アーティファクト図鑑）: the 26 gacha
-      // boosters, then the achievement artifacts under their own
-      // heading. Owned boosters show name, effect and description;
-      // unowned ones are greyed out with the name and effect hidden
-      // behind ？？？. Character-linked artifacts carry a tag with
-      // their character's name in both states. Achievement artifacts
-      // always show their name and carry a 実績 tag: owned ones show
-      // effect and description like the boosters, unowned ones show
-      // their achievement condition in place of the effect.
+      // boosters split into a generic section and a character-linked
+      // section (grouped under each character's name), then the
+      // achievement artifacts under their own heading. Every section
+      // heading carries its owned count. Owned boosters show name,
+      // effect and description; unowned ones are greyed out with the
+      // name and effect hidden behind ？？？. Character-linked
+      // artifacts carry a tag with their character's name in both
+      // states. Achievement artifacts always show their name and
+      // carry a 実績 tag: owned ones show effect and description
+      // like the boosters, unowned ones show their achievement
+      // condition in place of the effect.
+      function relicRowHTML(it) {
+        if (ownsClickerItem(it.id)) {
+          return (
+            '<div class="relic-row"><span class="r-icon">' + it.svg + '</span><span class="r-meta">' +
+            '<p class="r-name">' + esc(it.name) + clickerCharTagHTML(it) + "</p>" +
+            '<p class="r-effect">' + esc(clickerEffectText(it)) + "</p>" +
+            '<p class="r-desc">' + esc(it.desc) + "</p></span></div>"
+          );
+        }
+        return (
+          '<div class="relic-row unowned"><span class="r-icon">' + it.svg + '</span><span class="r-meta">' +
+          '<p class="r-name">？？？' + clickerCharTagHTML(it) + "</p>" +
+          '<p class="r-effect">効果：？？？</p>' +
+          '<p class="r-desc">まだ手に入れていないアーティファクト。</p></span></div>'
+        );
+      }
+      function relicSectionTitleHTML(label, owned, total, first) {
+        return (
+          '<p class="g-title"' + (first ? "" : ' style="margin-top:1rem"') + ">" + label +
+          ' <span class="r-sec-count">（所持 ' + owned + " / " + total + "）</span></p>"
+        );
+      }
       function renderRelicCodex() {
         var box = $("relic-codex");
         if (!box) return;
@@ -3702,23 +3729,44 @@
             (state.clickerItems.length + state.achievementArtifacts.length) +
             " / " + (CLICKER_ITEMS.length + ACHIEVEMENT_ARTIFACTS.length) + "）";
         }
-        var html = CLICKER_ITEMS.map(function (it) {
-          if (ownsClickerItem(it.id)) {
-            return (
-              '<div class="relic-row"><span class="r-icon">' + it.svg + '</span><span class="r-meta">' +
-              '<p class="r-name">' + esc(it.name) + clickerCharTagHTML(it) + "</p>" +
-              '<p class="r-effect">' + esc(clickerEffectText(it)) + "</p>" +
-              '<p class="r-desc">' + esc(it.desc) + "</p></span></div>"
-            );
-          }
-          return (
-            '<div class="relic-row unowned"><span class="r-icon">' + it.svg + '</span><span class="r-meta">' +
-            '<p class="r-name">？？？' + clickerCharTagHTML(it) + "</p>" +
-            '<p class="r-effect">効果：？？？</p>' +
-            '<p class="r-desc">まだ手に入れていないアーティファクト。</p></span></div>'
-          );
-        }).join("");
-        html += '<p class="g-title" style="margin-top:1rem">実績アーティファクト</p>';
+        function ownedCount(list) {
+          return list.filter(function (it) { return ownsClickerItem(it.id); }).length;
+        }
+        var generic = CLICKER_ITEMS.filter(function (it) { return !it.charId; });
+        var linked = CLICKER_ITEMS.filter(function (it) { return !!it.charId; });
+        var html = relicSectionTitleHTML("汎用アーティファクト", ownedCount(generic), generic.length, true);
+        html += generic.map(relicRowHTML).join("");
+        html += relicSectionTitleHTML("キャラアーティファクト", ownedCount(linked), linked.length, false);
+        // Group the character-linked artifacts by character, in
+        // CHARACTERS order (any charId without a character entry
+        // keeps its first-appearance order at the end).
+        var byChar = {};
+        var charOrder = [];
+        linked.forEach(function (it) {
+          if (!byChar[it.charId]) { byChar[it.charId] = []; charOrder.push(it.charId); }
+          byChar[it.charId].push(it);
+        });
+        var orderedIds = [];
+        CHARACTERS.forEach(function (ch) {
+          if (byChar[ch.id]) orderedIds.push(ch.id);
+        });
+        charOrder.forEach(function (id) {
+          if (orderedIds.indexOf(id) < 0) orderedIds.push(id);
+        });
+        orderedIds.forEach(function (charId) {
+          var character = characterById(charId);
+          var list = byChar[charId];
+          var headColor = character ? themeFor(character).accent : "inherit";
+          html +=
+            '<p class="r-char-head" style="color:' + headColor + '">' +
+            esc(character ? character.name : charId) +
+            ' <span class="r-sec-count">（所持 ' + ownedCount(list) + " / " + list.length + "）</span></p>";
+          html += list.map(relicRowHTML).join("");
+        });
+        var achOwned = ACHIEVEMENT_ARTIFACTS.filter(function (a) {
+          return ownsAchievementArtifact(a.id);
+        }).length;
+        html += relicSectionTitleHTML("実績アーティファクト", achOwned, ACHIEVEMENT_ARTIFACTS.length, false);
         html += ACHIEVEMENT_ARTIFACTS.map(function (a) {
           if (ownsAchievementArtifact(a.id)) {
             return (
