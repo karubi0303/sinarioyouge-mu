@@ -1143,6 +1143,7 @@
                 <ul class="spec-list" style="margin-top:0.6rem">
                   <li>未所持キャラの欠片は <b>100個</b> 集めると、そのキャラを召喚できます。</li>
                   <li>所持済みキャラの欠片は、出た瞬間に好感度へ変換されます（欠片1個 ＝ <b>好感度 +12</b>）。</li>
+                  <li>未所持キャラが直接召喚で仲間になった時は、そのキャラの貯まっていた欠片がすべて好感度に変換されます（欠片1個 ＝ <b>好感度 +2</b>）。欠片交換での召喚では変換されません。</li>
                 </ul>
               </div>
               <div class="spec-block">
@@ -1980,6 +1981,8 @@
       ];
       var SHARDS_TO_SUMMON = 100; // shards of one unowned character = summon
       var AFFECTION_PER_SHARD = 12; // owned char's shards convert at once
+      var AFFECTION_PER_SUMMON_SHARD = 2; // banked shards convert at this
+      // rate when their character arrives via a direct summon
 
       // -------------------------------------------------------------------
       // Gacha item appearances (10). The look is presentation only: every
@@ -3533,11 +3536,15 @@
             '<div class="multi-grid">' + gachaResults.map(multiCellHTML).join("") + "</div></div>";
         } else if (gachaResult && gachaResult.kind === "summon") {
           var sc = gachaResult.character;
+          var summonNote = esc(sc.name) + "が仲間になった！ キャラ一覧に追加された。";
+          if (gachaResult.shardConvert > 0) {
+            summonNote += "<br />貯まっていた" + esc(sc.name) + "の欠片 " + gachaResult.shardConvert + "個が、好感度 +" + gachaResult.shardConvertGain + " に変換された！";
+          }
           result.innerHTML =
             '<div class="summon-item pop"><div class="summon-face"><img src="' + sc.faceIcon + '" alt="' + esc(sc.name) + 'の顔" draggable="false" /></div>' +
             '<p class="item-kind" style="color:#f5d67a">直接召喚！（0.1%）</p>' +
             '<p class="item-name">' + esc(sc.name) + "</p>" +
-            '<p class="summon-idle">' + esc(sc.name) + 'が仲間になった！ キャラ一覧に追加された。</p></div>';
+            '<p class="summon-idle">' + summonNote + "</p></div>";
         } else if (gachaResult && gachaResult.kind === "shard") {
           var sh = gachaResult;
           var detail = sh.converted
@@ -3571,9 +3578,12 @@
       // label (item name / shard + conversion / direct summon).
       function multiCellHTML(outcome) {
         if (outcome.kind === "summon") {
+          var summonSub = outcome.shardConvert > 0
+            ? "欠片" + outcome.shardConvert + "個 → 好感度 +" + outcome.shardConvertGain
+            : "";
           return (
             '<div class="multi-cell rare"><div class="m-art"><img src="' + outcome.character.faceIcon + '" alt="" draggable="false" /></div>' +
-            '<span class="m-label"><b>' + esc(outcome.character.name) + "</b>直接召喚！</span></div>"
+            '<span class="m-label"><b>' + esc(outcome.character.name) + "</b>直接召喚！" + summonSub + "</span></div>"
           );
         }
         if (outcome.kind === "shard") {
@@ -4117,8 +4127,26 @@
           var unowned = unownedCharacters();
           if (unowned.length) {
             var summoned = unowned[Math.floor(Math.random() * unowned.length)];
+            // Direct summon only: any shards banked for this character
+            // convert into her affection, all of them, at
+            // AFFECTION_PER_SUMMON_SHARD each, and her shard count goes
+            // back to 0. (The 100-shard exchange summon does NOT do
+            // this: there the shards are spent as the summon's cost.)
+            // Reaching MAX through the conversion opens the usual
+            // effect-2 unlock popup, same as any other affection gain.
+            var banked = shardCount(summoned.id);
             ownCharacter(summoned.id);
-            return { kind: "summon", character: summoned };
+            var convertGain = 0;
+            if (banked > 0) {
+              delete state.shards[summoned.id];
+              convertGain = banked * AFFECTION_PER_SUMMON_SHARD;
+              var wasMaxSummon = isMaxLevel(summoned.id);
+              progressFor(summoned.id).affection += convertGain;
+              if (!wasMaxSummon && isMaxLevel(summoned.id) && summoned.passives && summoned.passives[1]) {
+                unlockInfo = { character: summoned, passive: summoned.passives[1] };
+              }
+            }
+            return { kind: "summon", character: summoned, shardConvert: banked, shardConvertGain: convertGain };
           }
           return rollAffectionItem();
         }
