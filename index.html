@@ -537,7 +537,14 @@
         font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
         font-size: 0.9375rem; line-height: 2.05; color: var(--text);
       }
-      .reader-foot { flex-shrink: 0; padding: 0.75rem 1rem; display: flex; justify-content: center; }
+      .s-read-badge {
+        flex-shrink:0; border-radius:999px; padding:2px 8px;
+        font-family:var(--font-game); font-size:0.68rem; font-weight:800;
+        background:rgba(227,169,61,0.2); border:1px solid var(--accent); color:var(--accent);
+      }
+      .reader-read-status { font-family:var(--font-game); font-size:0.78rem; font-weight:700; color:var(--dim); }
+      .reader-read-status.done { color:var(--accent); }
+      .reader-foot { flex-shrink: 0; padding: 0.75rem 1rem; display: flex; align-items:center; justify-content: center; gap:0.9rem; flex-wrap:wrap; }
       .reader-foot .ok-btn { margin-top: 0; padding-left: 2rem; padding-right: 2rem; }
       /* ---------- Crystals / clicker ---------- */
       .crystal-pill {
@@ -728,6 +735,113 @@
       .shard-summon-btn:disabled { opacity:0.45; cursor:default; }
       .summon-face { width:118px; height:118px; border-radius:50%; overflow:hidden; border:2px solid #f5d67a; box-shadow:0 0 24px rgba(227,169,61,0.55); }
       .summon-face img { width:100%; height:100%; object-fit:cover; display:block; }
+      /* ---------- Gacha info buttons + modals ---------- */
+      .gacha-info-row {
+        display:flex; gap:0.6rem; width:100%; max-width:20rem;
+      }
+      .gacha-info-btn {
+        flex:1; display:flex; align-items:center; justify-content:center; gap:0.4rem;
+        border-radius:999px; padding:0.6rem 0.5rem; min-height:2.9rem;
+        font-family:var(--font-game); font-size:0.88rem; font-weight:800; white-space:nowrap;
+        background: linear-gradient(160deg,#3d2c1c,#2b1f14); color:#f0d9a8;
+        border:1.5px solid #8a6a35;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(227,169,61,0.3);
+      }
+      .gacha-modal-veil { padding:0.75rem; }
+      .gacha-modal-panel {
+        width:100%; max-width:26rem; max-height:calc(100dvh - 1.5rem);
+        display:flex; flex-direction:column; overflow:hidden;
+        border-radius:1rem; border:1.5px solid #8a6a35;
+        background: linear-gradient(180deg,#3a2817,#2b1f14 18%,#241a10);
+        box-shadow: 0 18px 44px rgba(0,0,0,0.6), inset 0 1px 0 rgba(227,169,61,0.35);
+      }
+      .gacha-modal-head {
+        display:flex; align-items:center; justify-content:space-between; gap:0.75rem;
+        padding:0.85rem 1rem; flex-shrink:0;
+        border-bottom:1px solid #6b4f30;
+        background: linear-gradient(180deg, rgba(227,169,61,0.14), transparent);
+      }
+      .gacha-modal-head p {
+        font-family:var(--font-game); margin:0; font-size:1.05rem; font-weight:800; color:#f5ead9;
+      }
+      .gacha-modal-head .sub {
+        display:block; margin-top:2px; font-family:var(--font-game);
+        font-size:0.7rem; font-weight:700; color:var(--dim);
+      }
+      .gacha-modal-close {
+        width:2rem; height:2rem; min-height:2rem; flex-shrink:0;
+        display:flex; align-items:center; justify-content:center;
+        border-radius:50%; color:#f0d9a8;
+        border:1px solid #8a6a35; background:rgba(0,0,0,0.3);
+      }
+      .gacha-modal-body {
+        flex:1; min-height:0; overflow-y:auto; padding:0.9rem 1rem 1rem;
+        -webkit-overflow-scrolling:touch;
+      }
+      .gacha-modal-foot {
+        flex-shrink:0; padding:0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+        border-top:1px solid #6b4f30; display:flex; justify-content:center;
+        background: rgba(0,0,0,0.22);
+      }
+      .gacha-modal-ok {
+        border-radius:999px; padding:0.55rem 2rem; min-height:2.6rem;
+        font-family:var(--font-game); font-weight:800; font-size:0.92rem;
+        background: linear-gradient(160deg,#e3a93d,#b97e1e); color:#2a1a05; border:1.5px solid #f5d67a;
+      }
+      /* Spec sheet inside the 仕様・排出率 modal: parchment-like blocks
+         on the wooden panel. */
+      .spec-block {
+        border-radius:0.85rem; border:1px solid #6b4f30;
+        background: linear-gradient(180deg, rgba(245,234,217,0.07), rgba(0,0,0,0.22));
+        padding:0.75rem 0.8rem; margin-top:0.7rem;
+      }
+      .spec-block:first-child { margin-top:0; }
+      .spec-block .spec-title {
+        margin:0 0 0.55rem; font-family:var(--font-game);
+        font-size:0.85rem; font-weight:800; color:#f5d67a; letter-spacing:0.04em;
+      }
+      .spec-row {
+        display:flex; align-items:center; justify-content:space-between; gap:0.75rem;
+        padding:0.38rem 0; border-top:1px dashed rgba(191,174,143,0.3);
+        font-size:0.84rem;
+      }
+      .spec-row:first-of-type { border-top:none; padding-top:0; }
+      .spec-row .spec-name { color:var(--text); }
+      .spec-row .spec-val { font-family:var(--font-game); font-weight:800; color:#ffe9bd; white-space:nowrap; }
+      .spec-list { margin:0; padding:0; list-style:none; }
+      .spec-list li {
+        position:relative; padding:0.32rem 0 0.32rem 1rem;
+        font-size:0.82rem; line-height:1.65; color:var(--text);
+        border-top:1px dashed rgba(191,174,143,0.3);
+      }
+      .spec-list li:first-child { border-top:none; padding-top:0; }
+      .spec-list li::before {
+        content:""; position:absolute; left:1px; top:0.78em;
+        width:6px; height:6px; transform:rotate(45deg); background:var(--accent);
+      }
+      .spec-list li:first-child::before { top:0.52em; }
+      .spec-list li b { color:#ffe9bd; }
+      .spec-note { margin:0.5rem 0 0; font-size:0.75rem; line-height:1.65; color:var(--dim); }
+      .spec-bundle-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.45rem; }
+      .spec-bundle-cell {
+        border-radius:0.65rem; border:1px solid #6b4f30; background:rgba(0,0,0,0.3);
+        padding:0.45rem 0.1rem 0.4rem; text-align:center;
+      }
+      .spec-bundle-cell b { display:block; font-family:var(--font-game); font-size:0.95rem; color:#ffe9bd; }
+      .spec-bundle-cell span { display:block; margin-top:2px; font-size:0.68rem; color:var(--dim); }
+      .spec-level-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem; }
+      .spec-level-cell {
+        border-radius:0.65rem; border:1px solid #6b4f30; background:rgba(0,0,0,0.3);
+        padding:0.45rem 0.1rem 0.4rem; text-align:center;
+      }
+      .spec-level-cell b { display:block; font-family:var(--font-game); font-size:0.82rem; color:#ffe9bd; }
+      .spec-level-cell span { display:block; margin-top:2px; font-size:0.68rem; color:var(--dim); }
+      .gacha-modal-body .shard-panel,
+      .gacha-modal-body .item-gallery,
+      .gacha-modal-body .relic-codex { margin-top:0.7rem; }
+      .gacha-modal-body .shard-panel .g-title,
+      .gacha-modal-body .item-gallery .g-title,
+      .gacha-modal-body .relic-codex .g-title { text-align:left; color:#f5d67a; }
       /* ---------- Unlock modal ---------- */
       .unlock-panel { width:100%; max-width:22rem; border-radius:1rem; border:1.5px solid #e3a93d; background:var(--surface); padding:1.4rem 1.25rem; text-align:center; box-shadow: 0 0 30px rgba(227,169,61,0.35), inset 0 1px 0 rgba(227,169,61,0.3); }
       .unlock-panel .u-kicker { margin:0; font-family:var(--font-game); font-size:0.72rem; font-weight:800; letter-spacing:0.2em; color:var(--accent); }
@@ -863,21 +977,99 @@
             </div>
             <button type="button" class="summon-btn" id="summon-btn"></button>
             <button type="button" class="summon-btn multi" id="summon-btn-10"></button>
-            <p class="gacha-note">排出確率：好感度アイテム 69% ／ アーティファクト 1% ／ 欠片 29.9% ／ 未所持キャラの直接召喚 0.1%<br />好感度アイテムは見た目が違っても、すべて同じ「好感度アイテム」として所持品に累積される。キャラ画面で贈ると、その子の好感度が上がる。<br />アーティファクトは、クリッカーを少しだけ強化する品。全10種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効く。<br />欠片は、未所持の子なら100個で召喚でき、所持済みの子なら出た瞬間に好感度へ変換される（欠片1個＝好感度+12）。</p>
-            <div class="item-gallery">
-              <p class="g-title">排出される見た目（全10種）</p>
-              <div class="grid" id="item-gallery"></div>
-            </div>
-            <div class="shard-panel">
-              <p class="g-title">欠片の進捗</p>
-              <div id="shard-progress"></div>
-            </div>
-            <div class="relic-codex">
-              <p class="g-title" id="relic-codex-title">アーティファクト図鑑</p>
-              <div id="relic-codex"></div>
+            <div class="gacha-info-row">
+              <button type="button" class="gacha-info-btn" id="gacha-spec-btn">仕様・排出率</button>
+              <button type="button" class="gacha-info-btn" id="gacha-codex-btn">アーティファクト図鑑</button>
             </div>
           </div>
         </section>
+
+        <!-- Gacha spec modal -->
+        <div id="gacha-spec-modal" class="modal-veil gacha-modal-veil" hidden>
+          <div class="gacha-modal-panel popup-in" role="dialog" aria-modal="true" aria-labelledby="gacha-spec-title">
+            <div class="gacha-modal-head">
+              <p><span id="gacha-spec-title">仕様・排出率</span><span class="sub">召喚の仕様と排出率の一覧</span></p>
+              <button type="button" class="gacha-modal-close" id="gacha-spec-close" aria-label="仕様・排出率を閉じる"></button>
+            </div>
+            <div class="gacha-modal-body">
+              <div class="spec-block">
+                <p class="spec-title">排出率</p>
+                <div class="spec-row"><span class="spec-name">好感度アイテム</span><span class="spec-val">69%</span></div>
+                <div class="spec-row"><span class="spec-name">アーティファクト</span><span class="spec-val">1%</span></div>
+                <div class="spec-row"><span class="spec-name">欠片</span><span class="spec-val">29.9%</span></div>
+                <div class="spec-row"><span class="spec-name">直接召喚（未所持キャラ）</span><span class="spec-val">0.1%</span></div>
+                <p class="spec-note">対象が無いカテゴリは、好感度アイテムにフォールバックします（未所持キャラがいない時の直接召喚、対象がいない時の欠片、排出できるアーティファクトが残っていない時など）。</p>
+              </div>
+              <div class="spec-block">
+                <p class="spec-title">欠片について</p>
+                <p class="spec-note" style="margin:0 0 0.5rem">欠片は束になって出ます。1回で出る個数と確率は次の通りです。</p>
+                <div class="spec-bundle-grid">
+                  <div class="spec-bundle-cell"><b>1個</b><span>40%</span></div>
+                  <div class="spec-bundle-cell"><b>2個</b><span>30%</span></div>
+                  <div class="spec-bundle-cell"><b>3個</b><span>20%</span></div>
+                  <div class="spec-bundle-cell"><b>4個</b><span>10%</span></div>
+                </div>
+                <ul class="spec-list" style="margin-top:0.6rem">
+                  <li>未所持キャラの欠片は <b>100個</b> 集めると、そのキャラを召喚できます。</li>
+                  <li>所持済みキャラの欠片は、出た瞬間に好感度へ変換されます（欠片1個 ＝ <b>好感度 +12</b>）。</li>
+                </ul>
+              </div>
+              <div class="spec-block">
+                <p class="spec-title">好感度アイテムと好感度レベル</p>
+                <ul class="spec-list">
+                  <li>好感度アイテムは見た目が違っても、すべて同じ「好感度アイテム」として所持品に累積されます。</li>
+                  <li>キャラ画面で贈ると、そのキャラの好感度が <b>+10</b> 上がります。</li>
+                </ul>
+                <p class="spec-note" style="margin:0.6rem 0 0.5rem">好感度レベルの到達ライン</p>
+                <div class="spec-level-grid">
+                  <div class="spec-level-cell"><b>Lv.2</b><span>好感度 50</span></div>
+                  <div class="spec-level-cell"><b>Lv.3</b><span>好感度 150</span></div>
+                  <div class="spec-level-cell"><b>Lv.4</b><span>好感度 300</span></div>
+                  <div class="spec-level-cell"><b>Lv.5</b><span>好感度 500</span></div>
+                  <div class="spec-level-cell"><b>Lv.6 MAX</b><span>好感度 800</span></div>
+                  <div class="spec-level-cell"><b>Lv.1</b><span>好感度 0〜</span></div>
+                </div>
+              </div>
+              <div class="spec-block">
+                <p class="spec-title">アーティファクトについて</p>
+                <ul class="spec-list">
+                  <li>クリッカーを少しだけ強化する品です。全10種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
+                  <li>キャラ対応のアーティファクトは、<b>そのキャラを所持している場合のみ</b>排出対象になります。汎用アーティファクトは常に対象です。</li>
+                </ul>
+              </div>
+              <div class="item-gallery">
+                <p class="g-title">好感度アイテムの見た目（全10種）</p>
+                <div class="grid" id="item-gallery"></div>
+              </div>
+              <div class="shard-panel">
+                <p class="g-title">欠片の進捗</p>
+                <div id="shard-progress"></div>
+              </div>
+            </div>
+            <div class="gacha-modal-foot">
+              <button type="button" class="gacha-modal-ok" id="gacha-spec-ok">閉じる</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Artifact codex modal -->
+        <div id="gacha-codex-modal" class="modal-veil gacha-modal-veil" hidden>
+          <div class="gacha-modal-panel popup-in" role="dialog" aria-modal="true" aria-labelledby="relic-codex-title">
+            <div class="gacha-modal-head">
+              <p><span>アーティファクト図鑑</span><span class="sub">全10種／所持中は常に効果が効きます</span></p>
+              <button type="button" class="gacha-modal-close" id="gacha-codex-close" aria-label="アーティファクト図鑑を閉じる"></button>
+            </div>
+            <div class="gacha-modal-body">
+              <div class="relic-codex">
+                <p class="g-title" id="relic-codex-title">アーティファクト図鑑</p>
+                <div id="relic-codex"></div>
+              </div>
+            </div>
+            <div class="gacha-modal-foot">
+              <button type="button" class="gacha-modal-ok" id="gacha-codex-ok">閉じる</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Unlock modal -->
         <div id="unlock-modal" class="modal-veil" hidden>
@@ -1264,9 +1456,10 @@
       // character shard 29.9% / direct summon of an unowned character 0.1%.
       // Every category falls back to an affection item when it has no
       // eligible target: no unowned character to summon, no shard target,
-      // or no unowned booster left (each booster is unique, so the slot
-      // empties once all 10 are owned). The booster slot picks one
-      // still-unowned booster at random.
+      // or no droppable booster left (each booster is unique, and a
+      // character-linked booster only drops while its character is
+      // owned, so the slot can empty before all 10 are owned). The
+      // booster slot picks one droppable booster at random.
       var RATE_ITEM = 0.69;
       var RATE_RELIC = 0.01;
       var RATE_SHARD = 0.299;
@@ -1349,6 +1542,17 @@
       }
       function unownedClickerItems() {
         return CLICKER_ITEMS.filter(function (it) { return !ownsClickerItem(it.id); });
+      }
+      // Droppable artifacts right now: unowned, and — for character-
+      // linked artifacts — only while that character is owned.
+      // Generic artifacts (no charId) are always eligible. The codex
+      // still lists every artifact, eligible or not.
+      function droppableClickerItems() {
+        return CLICKER_ITEMS.filter(function (it) {
+          if (ownsClickerItem(it.id)) return false;
+          if (it.charId && !isOwned(it.charId)) return false;
+          return true;
+        });
       }
       // Human-readable effect line, in the same wording style as the
       // character passives' desc fields.
@@ -1461,6 +1665,57 @@
         });
         return level;
       }
+      // -------------------------------------------------------------------
+      // Scenario unlocking: read chain (all characters share the shape).
+      //   通常1話: unlocked by owning the character.
+      //   通常2話: read 通常1話.
+      //   エロ1話: read 通常2話 + affection Lv.3.
+      //   通常3話: read 通常2話.
+      //   通常4話: read 通常3話.
+      //   エロ2話: read 通常4話 + affection Lv.6 (MAX).
+      // requiredLevel on each SCENARIOS entry now only carries the
+      // affection requirement for ero episodes (and the old level for
+      // the save migration in loadState); normal episodes ignore it.
+      // -------------------------------------------------------------------
+      var SCENARIO_CHAIN = { s1: null, s2: "s1", e1: "s2", s3: "s2", s4: "s3", e2: "s4" };
+      var SCENARIO_SHORT = { s1: "通常第1話", s2: "通常第2話", e1: "エロ第1話", s3: "通常第3話", s4: "通常第4話", e2: "エロ第2話" };
+      function scenarioKey(scenario) {
+        var parts = scenario.id.split("-");
+        return parts[parts.length - 1];
+      }
+      function isScenarioRead(scenarioId) {
+        return Boolean(state && state.readScenarios && state.readScenarios.indexOf(scenarioId) >= 0);
+      }
+      function markScenarioRead(scenarioId) {
+        if (!state.readScenarios) state.readScenarios = [];
+        if (state.readScenarios.indexOf(scenarioId) < 0) {
+          state.readScenarios.push(scenarioId);
+          saveState();
+        }
+      }
+      // Returns { unlocked, chainOk, affectionOk, prereqKey } for display
+      // and gating. affectionOk only applies to ero episodes.
+      function scenarioUnlockState(scenario) {
+        var key = scenarioKey(scenario);
+        var prereqKey = SCENARIO_CHAIN[key];
+        var chainOk = !prereqKey || isScenarioRead(scenario.charId + "-" + prereqKey);
+        var affectionOk = scenario.kind !== "ero" ||
+          levelFor(progressFor(scenario.charId).affection) >= scenario.requiredLevel;
+        return {
+          unlocked: isOwned(scenario.charId) && chainOk && affectionOk,
+          chainOk: chainOk,
+          affectionOk: affectionOk,
+          prereqKey: prereqKey
+        };
+      }
+      function scenarioLockText(scenario, st) {
+        if (!isOwned(scenario.charId)) return "未所持";
+        if (!st.chainOk && !st.affectionOk) {
+          return SCENARIO_SHORT[st.prereqKey] + "の読了＋好感度Lv." + scenario.requiredLevel + "が必要";
+        }
+        if (!st.chainOk) return SCENARIO_SHORT[st.prereqKey] + "を読むと解放";
+        return "好感度Lv." + scenario.requiredLevel + "で解放";
+      }
       function levelProgress(affection) {
         var level = levelFor(affection);
         var current = LEVEL_THRESHOLDS[level - 1] || 0;
@@ -1492,6 +1747,10 @@
           // Saves from before the booster system have no such field and
           // simply start with none owned.
           clickerItems: [],
+          // readScenarios: ids of scenarios read to the end. Scenario
+          // unlocking follows the read chain (see scenarioUnlockState),
+          // so this list is the chain's progress and must persist.
+          readScenarios: [],
           guideSeen: false,
           autoFullscreen: true
         };
@@ -1536,6 +1795,28 @@
                 data.clickerItems.forEach(function (id) {
                   if (clickerItemById(id) && state.clickerItems.indexOf(id) < 0) {
                     state.clickerItems.push(id);
+                  }
+                });
+              }
+              if (Array.isArray(data.readScenarios)) {
+                data.readScenarios.forEach(function (id) {
+                  var known = false;
+                  SCENARIOS.forEach(function (s) { if (s.id === id) known = true; });
+                  if (known && state.readScenarios.indexOf(id) < 0) {
+                    state.readScenarios.push(id);
+                  }
+                });
+              } else {
+                // Migration from the old level-based unlocking: any
+                // scenario the current affection level had already
+                // unlocked counts as read (chain-unlocked), so nothing
+                // that was open before the switch locks again.
+                SCENARIOS.forEach(function (s) {
+                  var p = state.progress[s.charId];
+                  if (p && p.owned && levelFor(p.affection) >= s.requiredLevel) {
+                    if (state.readScenarios.indexOf(s.id) < 0) {
+                      state.readScenarios.push(s.id);
+                    }
                   }
                 });
               }
@@ -2088,21 +2369,25 @@
           return s.charId === character.id;
         })
           .map(function (scenario) {
-            var unlocked = owned && level >= scenario.requiredLevel;
+            var st = scenarioUnlockState(scenario);
+            var unlocked = st.unlocked;
+            var read = isScenarioRead(scenario.id);
+            var lockText = scenarioLockText(scenario, st);
             var isEro = scenario.kind === "ero";
             var iconBg = isEro ? "rgba(255,143,171,0.15)" : theme.accent + "26";
             var iconColor = isEro ? "#ff8fab" : theme.accent;
             var iconSvg = isEro ? icon(ICONS.heartFill, 17) : icon(ICONS.book, 17);
             var right = unlocked
-              ? '<span style="flex-shrink:0;color:var(--dim);display:inline-flex">' + icon(ICONS.chevR, 18) + "</span>"
-              : '<span class="s-lock">' + icon(ICONS.lock, 13) + "<span>Lv." + scenario.requiredLevel + "で解放</span></span>";
+              ? (read ? '<span class="s-read-badge">読了</span>' : "") +
+                '<span style="flex-shrink:0;color:var(--dim);display:inline-flex">' + icon(ICONS.chevR, 18) + "</span>"
+              : '<span class="s-lock">' + icon(ICONS.lock, 13) + "<span>" + esc(lockText) + "</span></span>";
             return (
               '<button type="button" class="scenario-row" data-scenario="' + scenario.id + '"' +
               (unlocked ? "" : " disabled") +
               ' aria-label="' +
               (unlocked
-                ? esc(scenario.title) + "を開く"
-                : esc(scenario.title) + "（好感度Lv." + scenario.requiredLevel + "で解放）") +
+                ? esc(scenario.title) + "を開く" + (read ? "（読了済み）" : "")
+                : esc(scenario.title) + "（" + esc(lockText) + "）") +
               '" style="background:' + theme.panel + ";border:1px solid " + theme.panelBorder +
               ";opacity:" + (unlocked ? "1" : "0.55") + '">' +
               '<span class="s-icon" style="background:' + iconBg + ";color:" + iconColor + '">' + iconSvg + "</span>" +
@@ -2133,12 +2418,41 @@
             '<p class="reader-title">' + esc(openScenario.title) + "</p>" +
             '<button type="button" class="reader-close-x" id="scenario-close-x" aria-label="シナリオを閉じる">' +
             icon(ICONS.x, 18) + "</button></div>" +
-            '<div class="reader-body"><p class="reader-text" id="reader-text"></p></div>' +
+            '<div class="reader-body" id="reader-body"><p class="reader-text" id="reader-text"></p></div>' +
             '<div class="reader-foot" style="border-top:1px solid ' + theme.panelBorder + '">' +
+            '<span class="reader-read-status" id="reader-read-status"></span>' +
             '<button type="button" class="ok-btn" id="scenario-close" style="background:' + theme.accent +
             ";color:" + theme.accentInk + '">閉じる</button></div></div>';
           box.innerHTML = civFrameHTML(theme, true, reader);
           $("reader-text").textContent = body;
+          // Read chain: an episode counts as read only once it has been
+          // read to the end — the reader body scrolled to (near) the
+          // bottom, or the whole text fits without scrolling.
+          var readingId = openScenario.id;
+          var statusEl = $("reader-read-status");
+          var updateReadStatus = function () {
+            if (!statusEl) return;
+            if (isScenarioRead(readingId)) {
+              statusEl.textContent = "読了済み（次の話が解放されます）";
+              statusEl.classList.add("done");
+            } else {
+              statusEl.textContent = "最後まで読むと読了になり、次の話が解放されます";
+              statusEl.classList.remove("done");
+            }
+          };
+          var readerBody = $("reader-body");
+          var checkReadEnd = function () {
+            if (!readerBody) return;
+            if (readerBody.scrollTop + readerBody.clientHeight >= readerBody.scrollHeight - 32) {
+              markScenarioRead(readingId);
+              updateReadStatus();
+            }
+          };
+          if (readerBody) {
+            readerBody.addEventListener("scroll", checkReadEnd, { passive: true });
+          }
+          updateReadStatus();
+          window.setTimeout(checkReadEnd, 60);
           var closeReader = function () {
             openScenario = null;
             render();
@@ -2157,6 +2471,9 @@
           ";color:" + theme.accentInk + '">閉じる</button></div>';
         box.innerHTML = civFrameHTML(theme, true, inner);
         $("scenario-close").addEventListener("click", function () {
+          // No written body to scroll through: the notice is the whole
+          // content, so viewing it counts as read for the chain.
+          markScenarioRead(openScenario.id);
           openScenario = null;
           render();
         });
@@ -2554,10 +2871,12 @@
         return { kind: "item", item: item };
       }
 
-      // The booster slot itself: grant one still-unowned clicker booster
-      // at random; with none left, fall back to an affection item.
+      // The booster slot itself: grant one droppable clicker booster
+      // at random (unowned, and character-linked ones only while their
+      // character is owned); with none eligible, fall back to an
+      // affection item.
       function rollBoosterOrItem() {
-        var pool = unownedClickerItems();
+        var pool = droppableClickerItems();
         if (pool.length) {
           var relic = pool[Math.floor(Math.random() * pool.length)];
           state.clickerItems.push(relic.id);
@@ -2605,6 +2924,10 @@
         gachaResult = { kind: "summon", character: character };
         gachaResults = null;
         saveState();
+        // Summoning from the shard panel inside the spec modal: close
+        // the modal so the summon result on the gacha stage is visible.
+        var specModal = $("gacha-spec-modal");
+        if (specModal) specModal.hidden = true;
         render();
       }
 
@@ -2786,6 +3109,41 @@
       });
       $("summon-btn").addEventListener("click", pullGacha);
       $("summon-btn-10").addEventListener("click", pullGacha10);
+      // Gacha info modals: spec sheet and artifact codex. Their content
+      // (shard progress / codex) is rendered by renderGacha, and is
+      // refreshed again here so it is current the moment a modal opens.
+      $("gacha-spec-btn").innerHTML = icon(ICONS.sliders, 16) + "<span>仕様・排出率</span>";
+      $("gacha-codex-btn").innerHTML = icon(ICONS.book, 16) + "<span>アーティファクト図鑑</span>";
+      $("gacha-spec-close").innerHTML = icon(ICONS.x, 18);
+      $("gacha-codex-close").innerHTML = icon(ICONS.x, 18);
+      $("gacha-spec-btn").addEventListener("click", function () {
+        renderShardProgress();
+        var gallery = $("item-gallery");
+        if (gallery && !gallery.innerHTML) {
+          gallery.innerHTML = GACHA_ITEMS.map(function (item) {
+            return '<div class="cell">' + item.svg + "<span>" + esc(item.name) + "</span></div>";
+          }).join("");
+        }
+        $("gacha-spec-modal").hidden = false;
+      });
+      $("gacha-codex-btn").addEventListener("click", function () {
+        renderRelicCodex();
+        $("gacha-codex-modal").hidden = false;
+      });
+      function closeGachaModals() {
+        $("gacha-spec-modal").hidden = true;
+        $("gacha-codex-modal").hidden = true;
+      }
+      $("gacha-spec-close").addEventListener("click", closeGachaModals);
+      $("gacha-spec-ok").addEventListener("click", closeGachaModals);
+      $("gacha-codex-close").addEventListener("click", closeGachaModals);
+      $("gacha-codex-ok").addEventListener("click", closeGachaModals);
+      $("gacha-spec-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeGachaModals();
+      });
+      $("gacha-codex-modal").addEventListener("click", function (e) {
+        if (e.target === this) closeGachaModals();
+      });
       $("unlock-close").addEventListener("click", function () {
         unlockInfo = null;
         renderUnlock();
