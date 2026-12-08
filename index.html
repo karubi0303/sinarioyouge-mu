@@ -2028,6 +2028,22 @@
       function syncEnabled() {
         return Boolean(syncPass);
       }
+      // The value actually sent in the X-Pass header. Header values must
+      // be Latin-1 (ByteString): a passphrase containing Japanese text
+      // makes fetch() itself throw before any request is sent, which the
+      // .catch() in pushSync/pullSync then reported as a send/receive
+      // failure even though the relay was never contacted. Percent-
+      // encode only when the passphrase leaves the Latin-1 range, so a
+      // passphrase that already synced keeps the exact same header value
+      // (and therefore the same shared save) as before.
+      function syncPassHeader() {
+        if (!syncPass) return syncPass;
+        try {
+          return /[^\x00-\xFF]/.test(syncPass) ? encodeURIComponent(syncPass) : syncPass;
+        } catch (e) {
+          return syncPass;
+        }
+      }
       function setSyncStatus(status, errorText) {
         syncStatus = status;
         if (errorText) syncErrorText = errorText;
@@ -2046,7 +2062,7 @@
         setSyncStatus("syncing");
         return fetch(SYNC_BASE + "/save", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Pass": syncPass },
+          headers: { "Content-Type": "application/json", "X-Pass": syncPassHeader() },
           body: JSON.stringify({ save: state, updatedAt: state.updatedAt || 0 })
         })
           .then(function (res) {
@@ -2075,7 +2091,7 @@
       function pullSync() {
         if (!syncEnabled()) return Promise.resolve(false);
         setSyncStatus("syncing");
-        return fetch(SYNC_BASE + "/load", { headers: { "X-Pass": syncPass } })
+        return fetch(SYNC_BASE + "/load", { headers: { "X-Pass": syncPassHeader() } })
           .then(function (res) {
             if (res.status === 404) return pushSync();
             if (!res.ok) throw new Error("HTTP " + res.status);
