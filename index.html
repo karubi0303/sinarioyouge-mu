@@ -4655,7 +4655,7 @@
       // Owned clicker booster items stack into the same calculation.
       // The gold "crit" presentation (gold hearts, yellow gain text,
       // the "!") is decided separately from the gain itself. The bar
-      // is a fixed line: the 95th percentile of the distribution of
+      // is a fixed line: the 99th percentile of the distribution of
       // what one tap's tapBonus total can be, given the tapBonus
       // effects active right now — chance effects only, never the
       // everyNTaps amounts (see critLineFor). A tap is a crit when
@@ -4702,9 +4702,9 @@
         });
         return dist;
       }
-      // The crit line: the 95th percentile of the tapBonus-total
-      // distribution — the smallest total that at least 95% of taps
-      // stay at or below, i.e. the top-5% point. Only chance effects
+      // The crit line: the 99th percentile of the tapBonus-total
+      // distribution — the smallest total that at least 99% of taps
+      // stay at or below, i.e. the top-1% point. Only chance effects
       // set the line; fixed everyNTaps amounts never raise or lower
       // it. Rebuilt from the currently active effects on every tap,
       // so the bar moves on its own as passives unlock and items are
@@ -4715,7 +4715,7 @@
         var cumulative = 0;
         for (var i = 0; i < totals.length; i++) {
           cumulative += dist[totals[i]];
-          if (cumulative >= 0.95 - 1e-9) return totals[i];
+          if (cumulative >= 0.99 - 1e-9) return totals[i];
         }
         return totals[totals.length - 1];
       }
