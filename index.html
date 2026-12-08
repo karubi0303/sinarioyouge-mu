@@ -314,6 +314,15 @@
         font-family: var(--font-game); font-size: 0.875rem; font-weight: 700;
         min-height: 2.25rem;
       }
+      /* While the step-by-step guide is open, the whole popup takes taps:
+         each tap advances to the next guide line. */
+      .popup.guide-on { pointer-events: auto; }
+      .popup.guide-on .bubble { cursor: pointer; }
+      .popup .guide-progress {
+        margin: 0.35rem 0 0; text-align: right;
+        font-family: var(--font-game); font-size: 0.6875rem; font-weight: 700;
+        letter-spacing: 0.12em; color: #8fd8ef;
+      }
       .corner { position: absolute; width: 12px; height: 12px; border: 0 solid; }
       .corner.tl { left: -1px; top: -1px; border-left-width: 3px; border-top-width: 3px; border-top-left-radius: 6px; }
       .corner.tr { right: -1px; top: -1px; border-right-width: 3px; border-top-width: 3px; border-top-right-radius: 6px; }
@@ -1089,6 +1098,7 @@
             <span class="corner bl"></span><span class="corner br"></span>
             <p class="speaker"><span class="dot glow-pulse" id="popup-dot"></span><span id="popup-speaker"></span></p>
             <p class="line" id="popup-line"></p>
+            <p class="guide-progress" id="popup-progress" hidden></p>
             <button type="button" class="guide-ok" id="popup-ok" hidden>わかった</button>
             <button type="button" class="close-x" id="popup-close" aria-label="案内を閉じる"></button>
           </div>
@@ -1292,8 +1302,17 @@
               desc: "タップ時10%の確率で、そのタップの獲得が3結晶になる"
             }
           ],
-          guideText:
-            "案内する。ここは召喚士のホーム。中央のノアをタップすると、いちゃいちゃの触媒『愛の結晶』が貯まる。結晶10個で下のタブのガチャが回せて、好感度アイテムや欠片が出る。アイテムをキャラ画面で贈るか、所持済みの子の欠片が出れば、好感度が上がり、シナリオが解放される。話しかけるだけでは好感度は上がらない。……タップ、待ってる。",
+          // Tutorial lines, shown one at a time in the SD popup. They are
+          // split across screens (see GUIDE_SEGMENTS): lines 1-2 on the
+          // home screen, line 3 on the gacha screen, lines 4-5 on the
+          // character list / detail screens.
+          guideLines: [
+            "案内する。ここは召喚士のホーム",
+            "中央のノアをタップすると、いちゃいちゃの触媒『愛の結晶』が貯まる",
+            "結晶10個で下のタブのガチャが回せる。出るのは好感度アイテムや欠片",
+            "アイテムをキャラ画面で贈るか、所持済みの子の欠片が出れば、好感度が上がってシナリオが解放される",
+            "話しかけるだけでは好感度は上がらない。……タップ、待ってる"
+          ],
           pointText: "下のタブからガチャへ行ける。結晶10個で1回、100個で10連もできる。",
           errorLine: "……通信が不安定。もう一度触って。"
         },
@@ -1365,8 +1384,13 @@
               desc: "タップ時5%の確率で、そのタップの獲得が5結晶になる"
             }
           ],
-          guideText:
-            "案内は私がするわ。ここはあんたのホーム。中央の私をタップすると、愛の結晶が貯まる。結晶10個でガチャが回せて、好感度アイテムや欠片が出る。アイテムを贈れば好感度が上がって、シナリオが解放される仕組み。話しかけるだけじゃ好感度は上がらないわ。……わかったら、さっさと触りなさい",
+          guideLines: [
+            "案内は私がするわ。ここはあんたのホーム",
+            "中央の私をタップすると、愛の結晶が貯まる",
+            "結晶10個でガチャが回せて、好感度アイテムや欠片が出る",
+            "アイテムを贈れば好感度が上がって、シナリオが解放される仕組み",
+            "話しかけるだけじゃ好感度は上がらないわ。……わかったら、さっさと触りなさい"
+          ],
           pointText: "下のタブからガチャへ行けるわ。結晶10個で1回、100個で10連。……弟子の召喚、見届けてあげる",
           errorLine: "……術式が乱れてる。もう一度触って"
         },
@@ -1438,8 +1462,13 @@
               desc: "3タップごとに愛の結晶 +1"
             }
           ],
-          guideText:
-            "あたしが案内するね。ここはあんたのホーム。真ん中のあたしをタップすると、愛の結晶が貯まるよ。結晶10個でガチャ1回、アイテムや欠片が出て、アイテムを贈ると好感度が上がってシナリオが開くの。話しかけるだけじゃ上がらないから、覚えといて。……さ、タップタップ",
+          guideLines: [
+            "あたしが案内するね。ここはあんたのホーム",
+            "真ん中のあたしをタップすると、愛の結晶が貯まるよ",
+            "結晶10個でガチャ1回。アイテムや欠片が出るの",
+            "アイテムを贈ると好感度が上がって、シナリオが開くよ",
+            "話しかけるだけじゃ上がらないから、覚えといて。……さ、タップタップ"
+          ],
           pointText: "下のタブからガチャに行けるよ。結晶10個で1回、100個で10連。いいの引いてね",
           errorLine: "あれ、なんか変。もう一回触ってみて"
         }
@@ -1762,7 +1791,9 @@
           // migration in loadState; those episodes stay unlocked even
           // if the new affection condition is not met yet.
           grandfatheredScenarios: [],
-          guideSeen: false,
+          // Tutorial progress, per screen: each screen's guide segment
+          // is shown once, the first time that screen is opened.
+          guideSeen: { home: false, gacha: false, chars: false },
           autoFullscreen: true
         };
       }
@@ -1860,7 +1891,18 @@
                   }
                 });
               }
-              state.guideSeen = data.guideSeen === true;
+              if (data.guideSeen === true) {
+                // Old saves stored one boolean for the single combined
+                // guide: those players have seen the whole tutorial, so
+                // every per-screen segment counts as seen.
+                state.guideSeen = { home: true, gacha: true, chars: true };
+              } else if (data.guideSeen && typeof data.guideSeen === "object") {
+                state.guideSeen = {
+                  home: data.guideSeen.home === true,
+                  gacha: data.guideSeen.gacha === true,
+                  chars: data.guideSeen.chars === true
+                };
+              }
               // autoFullscreen: only an explicit stored OFF disables it.
               state.autoFullscreen = data.autoFullscreen !== false;
             }
@@ -2058,9 +2100,8 @@
       var state = loadState();
       var tab = "home"; // "home" | "chars" | "gacha"
       var selectedChar = null;
-      var popup = null; // { kind: "guide"|"point"|"line", character, text? }
+      var popup = null; // { kind: "guide"|"point"|"line", character, text?, screen?, step? }
       var popupTimer = 0;
-      var guideOpened = false;
       var lineIndex = {}; // per-character talk-line rotation
       var tapLineIndex = {}; // per-character tap-reaction rotation
       var giftLineIndex = {}; // per-character gift-reaction rotation
@@ -2686,6 +2727,45 @@
           esc(unlockInfo.passive.desc);
       }
 
+      // -------------------------------------------------------------------
+      // Tutorial (guide) popups. Each character's guideLines are split
+      // across screens (0-based indices): home shows lines 1-2, the
+      // gacha screen line 3, the character list / detail lines 4-5. A
+      // segment opens the first time its screen is shown, one line at a
+      // time; tapping the popup advances, and a tap on the segment's
+      // last line closes it and marks that screen's segment as seen.
+      // The speaker is the character set as the home (favorite) one.
+      // -------------------------------------------------------------------
+      var GUIDE_SEGMENTS = { home: [0, 1], gacha: [2], chars: [3, 4] };
+      function guideSegment(character, screen) {
+        var all = character.guideLines && character.guideLines.length
+          ? character.guideLines
+          : [character.pointText];
+        var idxs = GUIDE_SEGMENTS[screen] || [0];
+        var lines = idxs.map(function (i) {
+          return all[Math.min(i, all.length - 1)];
+        });
+        return { lines: lines, offset: idxs[0] || 0, total: all.length };
+      }
+      function openGuide(screen) {
+        if (state.guideSeen[screen] || popup) return;
+        popup = { kind: "guide", character: favoriteCharacter(), screen: screen, step: 0 };
+        renderPopup();
+      }
+      function advanceGuide() {
+        if (!popup || popup.kind !== "guide") return;
+        var seg = guideSegment(popup.character, popup.screen);
+        if (popup.step < seg.lines.length - 1) {
+          popup.step += 1;
+          renderPopup();
+        } else {
+          state.guideSeen[popup.screen] = true;
+          saveState();
+          popup = null;
+          renderPopup();
+        }
+      }
+
       function renderPopup() {
         var el = $("popup");
         window.clearTimeout(popupTimer);
@@ -2696,15 +2776,17 @@
         var character = popup.character;
         var theme = themeFor(character);
         var pointing = popup.kind === "point" || popup.kind === "guide";
+        var seg = popup.kind === "guide" ? guideSegment(character, popup.screen) : null;
         var text =
           popup.kind === "guide"
-            ? character.guideText || character.pointText
+            ? seg.lines[popup.step]
             : popup.kind === "point"
               ? character.pointText
               : popup.text;
         el.hidden = false;
         el.className =
-          "popup popup-in" + (tab === "home" && !selectedChar ? " raised" : "");
+          "popup popup-in" + (tab === "home" && !selectedChar ? " raised" : "") +
+          (popup.kind === "guide" ? " guide-on" : "");
         var sd = $("popup-sd");
         var sdSrc = pointing ? character.sdPoint : character.sdNormal;
         if (sd.getAttribute("src") !== sdSrc) sd.setAttribute("src", sdSrc);
@@ -2720,13 +2802,20 @@
         $("popup-line").textContent = text;
         var ok = $("popup-ok");
         var close = $("popup-close");
+        var progress = $("popup-progress");
         if (popup.kind === "guide") {
           ok.hidden = false;
           ok.style.background = theme.accent;
           ok.style.color = theme.accentInk;
+          ok.textContent = popup.step < seg.lines.length - 1 ? "つぎへ" : "わかった";
           close.hidden = true;
+          // Position within the character's full 5-line guide, so the
+          // per-screen segments read as one continuing tutorial.
+          progress.hidden = false;
+          progress.textContent = (seg.offset + popup.step + 1) + " / " + seg.total;
         } else {
           ok.hidden = true;
+          progress.hidden = true;
           close.hidden = false;
           close.innerHTML = icon(ICONS.x, 16);
           // Line/point popups dismiss themselves; the guide waits for its button.
@@ -2747,7 +2836,10 @@
         var index = lineIndex[charId] || 0;
         var line = character.lines[index % character.lines.length];
         lineIndex[charId] = index + 1;
-        popup = { kind: "line", character: character, text: line };
+        // An open tutorial segment is never replaced by a reaction line.
+        if (!popup || popup.kind !== "guide") {
+          popup = { kind: "line", character: character, text: line };
+        }
         render();
       }
 
@@ -2839,7 +2931,9 @@
         var index = tapLineIndex[charId] || 0;
         var line = lines[index % lines.length];
         tapLineIndex[charId] = index + 1;
-        popup = { kind: "line", character: character, text: line };
+        if (!popup || popup.kind !== "guide") {
+          popup = { kind: "line", character: character, text: line };
+        }
         var heart = $("home-heart");
         heart.innerHTML = '<span style="display:inline-flex;color:var(--heart)">' + icon(ICONS.heartFill, 16) + "</span>";
         heart.classList.remove("heart-pop");
@@ -2861,7 +2955,9 @@
         var lines = character.giftLines && character.giftLines.length ? character.giftLines : character.lines;
         var index = giftLineIndex[charId] || 0;
         giftLineIndex[charId] = index + 1;
-        popup = { kind: "line", character: character, text: lines[index % lines.length] };
+        if (!popup || popup.kind !== "guide") {
+          popup = { kind: "line", character: character, text: lines[index % lines.length] };
+        }
         if (!wasMax && isMaxLevel(charId) && character.passives && character.passives[1]) {
           unlockInfo = { character: character, passive: character.passives[1] };
         }
@@ -3042,7 +3138,7 @@
 
       function closePopup() {
         if (popup && popup.kind === "guide") {
-          state.guideSeen = true;
+          state.guideSeen[popup.screen] = true;
           saveState();
         }
         popup = null;
@@ -3136,16 +3232,19 @@
         tab = "home";
         selectedChar = null;
         render();
+        openGuide("home");
       });
       $("tab-chars").addEventListener("click", function () {
         tab = "chars";
         selectedChar = null;
         render();
+        openGuide("chars");
       });
       $("tab-gacha").addEventListener("click", function () {
         tab = "gacha";
         selectedChar = null;
         render();
+        openGuide("gacha");
       });
       $("summon-btn").addEventListener("click", pullGacha);
       $("summon-btn-10").addEventListener("click", pullGacha10);
@@ -3237,6 +3336,7 @@
         if (card) {
           selectedChar = card.getAttribute("data-char");
           render();
+          openGuide("chars");
           return;
         }
         var sortBtn = e.target.closest("[data-sort]");
@@ -3266,7 +3366,16 @@
           render();
         }
       });
-      $("popup-ok").addEventListener("click", closePopup);
+      // Guide popups advance one line per tap: the button steps through
+      // the segment, and tapping anywhere on the popup does the same
+      // (the button stops propagation so one tap never advances twice).
+      $("popup-ok").addEventListener("click", function (e) {
+        e.stopPropagation();
+        advanceGuide();
+      });
+      $("popup").addEventListener("click", function () {
+        if (popup && popup.kind === "guide") advanceGuide();
+      });
       $("popup-close").addEventListener("click", closePopup);
 
       // -------------------------------------------------------------------
@@ -3274,12 +3383,11 @@
       // -------------------------------------------------------------------
       render();
       updateFs();
-      // Auto-open the guide popup once, the first time the game is opened.
-      if (!state.guideSeen && !guideOpened) {
-        guideOpened = true;
-        popup = { kind: "guide", character: characterById("navi") };
-        renderPopup();
-      }
+      // The tutorial is split per screen: the home segment opens once,
+      // the first time the game is opened; the gacha and character
+      // segments open on the first visit to their screens (tab and
+      // card handlers above call openGuide).
+      openGuide("home");
     </script>
   </body>
 </html>
