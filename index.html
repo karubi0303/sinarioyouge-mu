@@ -1202,9 +1202,9 @@
               <div class="spec-block">
                 <p class="spec-title">アーティファクトについて</p>
                 <ul class="spec-list">
-                  <li>クリッカーを少しだけ強化する品です。全26種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
+                  <li>クリッカーを少しだけ強化する品です。全54種が1つずつ手に入り（重複なし）、所持している間、キャラのパッシブと合算されて常に効きます。</li>
                   <li>キャラ対応のアーティファクトは、<b>そのキャラを所持している場合のみ</b>排出対象になります。汎用アーティファクトは常に対象です。</li>
-                  <li>実績アーティファクト（全3種）はガチャからは出ず、実績を達成した瞬間に自動で手に入ります。図鑑では「実績」タグ付きで並びます。</li>
+                  <li>実績アーティファクト（全6種）はガチャからは出ず、実績を達成した瞬間に自動で手に入ります。図鑑では「実績」タグ付きで並びます。</li>
                 </ul>
               </div>
               <div class="item-gallery">
@@ -1241,7 +1241,7 @@
         <div id="gacha-codex-modal" class="modal-veil gacha-modal-veil" hidden>
           <div class="gacha-modal-panel popup-in" role="dialog" aria-modal="true" aria-labelledby="relic-codex-title">
             <div class="gacha-modal-head">
-              <p><span>アーティファクト図鑑</span><span class="sub">全29種（うち実績3種）／所持中は常に効果が効きます</span></p>
+              <p><span>アーティファクト図鑑</span><span class="sub">全60種（うち実績6種）／所持中は常に効果が効きます</span></p>
               <button type="button" class="gacha-modal-close" id="gacha-codex-close" aria-label="アーティファクト図鑑を閉じる"></button>
             </div>
             <div class="gacha-modal-body">
@@ -2406,7 +2406,7 @@
         { id: "musicbox", name: "星のオルゴール", svg: '<svg viewBox="0 0 100 100"><rect x="16" y="46" width="68" height="38" rx="7" fill="#7a4b21" stroke="#4f2f10" stroke-width="3"/><rect x="16" y="46" width="68" height="10" fill="#a9742f"/><path d="M50 8l5.5 12 13 1.5-9.7 9 2.7 12.8L50 36.8l-11.5 6.5L41.2 30.5l-9.7-9 13-1.5z" fill="#ffd94d" stroke="#d9a91f" stroke-width="2"/><circle cx="34" cy="68" r="4" fill="#ffd94d"/><circle cx="66" cy="68" r="4" fill="#ffd94d"/></svg>' }
       ];
       // -------------------------------------------------------------------
-      // Clicker booster items (26). Each is unique: once owned it never
+      // Clicker booster items (54). Each is unique: once owned it never
       // drops again, and its effect stays active forever, stacking with
       // the characters' passives through the same three effect types
       // (interval / tapBonus / everyNTaps) at roughly 1/20 of a character
@@ -2507,15 +2507,75 @@
         { id: "dragon-scale", name: "竜の鱗", type: "interval", intervalSec: 240, amount: 18, charId: "ryune",
           desc: "リューネの翼から落ちた竜の鱗。月明かりを受けると、内側から淡く光る",
           svg: '<svg viewBox="0 0 100 100"><path d="M50 4c16 14 24 28 24 44 0 20-10 36-24 48C36 84 26 68 26 48c0-16 8-30 24-44z" fill="#eaf6fd" stroke="#9fc6dd" stroke-width="3"/><path d="M50 20c10 10 15 19 15 29 0 13-6 24-15 32-9-8-15-19-15-32 0-10 5-19 15-29z" fill="#cfe9f7"/><path d="M50 38c5 6 8 11 8 17 0 7-3 13-8 17-5-4-8-10-8-17 0-6 3-11 8-17z" fill="#aedcf5"/><path d="M82 12l1.6 4.2 4.2 1.6-4.2 1.6L82 23.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#ffffff"/></svg>' },
-        { id: "white-feather", name: "白い羽根", type: "tapBonus", chance: 0.008, amount: 3, charId: "ryune",
-          desc: "リューネの翼から抜け落ちた白い羽根。手に取ると、ほのかに温かい",
-          svg: '<svg viewBox="0 0 100 100"><path d="M74 5C50 9 29 27 21 55c-2 8 0 13 3 16 3 3 9 3 16 1 27-8 46-26 52-49 2-8 1-13-2-16C87 4 81 4 74 5z" fill="#fbfdff" stroke="#b9d2e2" stroke-width="3"/><path d="M26 84C38 58 55 37 84 16" fill="none" stroke="#9db9cc" stroke-width="3.5" stroke-linecap="round"/><path d="M40 62h13M49 49h13M59 36h12" stroke="#cfdde8" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: "white-feather", name: "白竜の翼膜", type: "tapBonus", chance: 0.008, amount: 3, charId: "ryune",
+          desc: "リューネの翼膜の欠片。薄く透ける膜に、指のような骨の跡が残っている",
+          svg: '<svg viewBox="0 0 100 100"><path d="M16 86 30 18Q44 28 58 8Q72 24 86 20Q86 40 90 56Q68 62 50 70Q30 79 16 86Z" fill="#f2f9fd" stroke="#9fc6dd" stroke-width="3" stroke-linejoin="round"/><path d="M16 86 30 18M16 86 58 8M16 86 86 20M16 86 90 56" fill="none" stroke="#bcd9ea" stroke-width="2.5"/><circle cx="16" cy="86" r="4.5" fill="#9fc6dd"/></svg>' },
         { id: "horn-ornament", name: "小さな角飾り", type: "everyNTaps", n: 160, amount: 4, charId: "ryuka",
           desc: "リュカが角に結ぶ小さな飾り。きっちり真っ直ぐに結ばれた紐に、彼女らしさが出ている",
           svg: '<svg viewBox="0 0 100 100"><path d="M30 88C22 58 30 26 58 8c4 16 2 30-4 42-6 13-14 26-24 38z" fill="#f2ead8" stroke="#c9b98f" stroke-width="3" stroke-linejoin="round"/><path d="M36 74c10 3 20 3 28-1" fill="none" stroke="#d8544f" stroke-width="5" stroke-linecap="round"/><path d="M64 73l8 14M64 73l-3 15" stroke="#d8544f" stroke-width="4" stroke-linecap="round"/><circle cx="64" cy="73" r="5" fill="#b03a36"/><path d="M44 40c3-8 7-14 12-19" fill="none" stroke="#e3d7b8" stroke-width="3" stroke-linecap="round"/></svg>' },
         { id: "eggshell-fragment", name: "卵殻の欠片", type: "interval", intervalSec: 320, amount: 24, charId: "ryuka",
           desc: "リュカが生まれた卵の殻の欠片。大事に布に包まれて、母の家に残されている",
-          svg: '<svg viewBox="0 0 100 100"><path d="M50 6c14 0 26 16 30 36l-8-5-6 7-8-6-8 6-8-7-6 6-8-5c4-16 12-32 22-32z" fill="#fdf6ec" stroke="#d9c9a8" stroke-width="3" stroke-linejoin="round"/><path d="M20 62l8-5 7 6 8-5 7 6 8-6 7 5 8-4c1 4 1 8 0 12-2 12-11 21-23 21S29 83 26 71c-3-2-5-5-6-9z" fill="#f3e8d2" stroke="#d9c9a8" stroke-width="3" stroke-linejoin="round"/><path d="M38 24c3-5 7-8 12-9" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/></svg>' }
+          svg: '<svg viewBox="0 0 100 100"><path d="M50 6c14 0 26 16 30 36l-8-5-6 7-8-6-8 6-8-7-6 6-8-5c4-16 12-32 22-32z" fill="#fdf6ec" stroke="#d9c9a8" stroke-width="3" stroke-linejoin="round"/><path d="M20 62l8-5 7 6 8-5 7 6 8-6 7 5 8-4c1 4 1 8 0 12-2 12-11 21-23 21S29 83 26 71c-3-2-5-5-6-9z" fill="#f3e8d2" stroke="#d9c9a8" stroke-width="3" stroke-linejoin="round"/><path d="M38 24c3-5 7-8 12-9" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/></svg>' },
+        { id: "windmill", name: "小さな風車", type: "interval", intervalSec: 80, amount: 6,
+          desc: "丘の上で回り続ける小さな風車。風の強い日は、羽根の音が村まで届く",
+          svg: '<svg viewBox="0 0 100 100"><path d="M46 44h8l3 50H43z" fill="#8a5a2b"/><path d="M50 44 44 12l12 8zM50 44l32-8-6 13zM50 44l6 32-12-8zM50 44 18 52l6-13z" fill="#e8eef4" stroke="#9db4c6" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="44" r="5.5" fill="#c98a2d" stroke="#a8742a" stroke-width="2"/></svg>' },
+        { id: "sundial", name: "石の日時計", type: "interval", intervalSec: 400, amount: 30,
+          desc: "苔むした石の日時計。影の先を追っていると、一日があっという間に過ぎていく",
+          svg: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="74" rx="40" ry="15" fill="#aeb7be" stroke="#828b94" stroke-width="3"/><ellipse cx="50" cy="67" rx="40" ry="16" fill="#d3d9de" stroke="#828b94" stroke-width="3"/><path d="M50 67 50 41l16 20z" fill="#8a939c" stroke="#5f6871" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 63l6 3M77 63l-6 3M50 53v5" stroke="#828b94" stroke-width="2.5" stroke-linecap="round"/></svg>' },
+        { id: "old-map", name: "古びた地図", type: "everyNTaps", n: 320, amount: 8,
+          desc: "幾人もの旅人の手を渡ってきた地図。書き込みだらけで、もとの道はもう判らない",
+          svg: '<svg viewBox="0 0 100 100"><path d="M14 22c10-6 20 4 30-2 12-6 22 4 32-2v56c-10 6-20-4-30 2-12 6-22-4-32 2z" fill="#f0dfae" stroke="#c2a15c" stroke-width="3" stroke-linejoin="round"/><path d="M24 62c10-2 8-14 18-16 12-2 10-12 20-14" fill="none" stroke="#b0563a" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M70 56l10 10M80 56 70 66" stroke="#b03a36" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="62" r="3.5" fill="#b0563a"/></svg>' },
+        { id: "kettle", name: "旅のケトル", type: "interval", intervalSec: 160, amount: 12,
+          desc: "焚き火の煤で少し黒ずんだケトル。湯の沸く音は、野営の夜の合図になっている",
+          svg: '<svg viewBox="0 0 100 100"><path d="M34 36a22 15 0 0 1 32 0" fill="none" stroke="#5f6871" stroke-width="4"/><path d="M24 54c0-10 8-16 26-16s26 6 26 16v12c0 12-10 20-26 20S24 78 24 66z" fill="#9fb2bd" stroke="#63798a" stroke-width="3"/><path d="M76 50l13-9c3 6 1 13-4 17l-9 3z" fill="#9fb2bd" stroke="#63798a" stroke-width="3" stroke-linejoin="round"/><path d="M24 56 12 63c1 6 5 9 12 9z" fill="#9fb2bd" stroke="#63798a" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="31" width="20" height="8" rx="3" fill="#63798a"/><circle cx="50" cy="62" r="7" fill="#c8d6de"/></svg>' },
+        { id: "snow-globe", name: "小さなスノードーム", type: "tapBonus", chance: 0.005, amount: 5,
+          desc: "小さな家の入ったスノードーム。振るたび、静かな雪が舞い落ちる",
+          svg: '<svg viewBox="0 0 100 100"><path d="M50 6a36 36 0 0 1 36 36c0 14-8 24-18 30H32C22 66 14 56 14 42A36 36 0 0 1 50 6z" fill="#dff2fb" stroke="#8fc3dd" stroke-width="3"/><path d="M38 62V46l12-9 12 9v16z" fill="#c96f4a" stroke="#a34d2c" stroke-width="2.5" stroke-linejoin="round"/><rect x="46" y="52" width="8" height="10" fill="#7a4b21"/><circle cx="30" cy="30" r="2.4" fill="#ffffff"/><circle cx="66" cy="24" r="2.4" fill="#ffffff"/><circle cx="56" cy="40" r="2" fill="#ffffff"/><circle cx="38" cy="18" r="2" fill="#ffffff"/><rect x="24" y="72" width="52" height="14" rx="4" fill="#8a5a2b" stroke="#6e4520" stroke-width="2.5"/></svg>' },
+        { id: "tiny-bottle", name: "空の小瓶", type: "tapBonus", chance: 0.0025, amount: 10,
+          desc: "何も入っていない小さな瓶。光にかざすと、虹色に透けて見える",
+          svg: '<svg viewBox="0 0 100 100"><rect x="42" y="4" width="16" height="11" rx="3" fill="#b08954"/><path d="M39 15h22v9c9 5 14 14 14 26 0 22-11 38-25 38S25 72 25 50c0-12 5-21 14-26z" fill="#cfeaf7" stroke="#7fb0cc" stroke-width="3"/><path d="M36 44c-2 8-1 18 3 26" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8"/><path d="M62 76l1.6 4.2 4.2 1.6-4.2 1.6L62 87.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#a8dcf5"/></svg>' },
+        { id: "dice", name: "旅の賽子", type: "tapBonus", chance: 0.005, min: 2, max: 8,
+          desc: "宿場の夜に転がされてきた賽子。角が少し丸くなっている",
+          svg: '<svg viewBox="0 0 100 100"><rect x="48" y="12" width="40" height="40" rx="9" fill="#f3e8d2" stroke="#c9b98f" stroke-width="3"/><circle cx="58" cy="22" r="4.4" fill="#5b4a35"/><circle cx="68" cy="32" r="5" fill="#5b4a35"/><circle cx="78" cy="42" r="4.4" fill="#5b4a35"/><rect x="10" y="36" width="44" height="44" rx="9" fill="#fdf6ec" stroke="#c9b98f" stroke-width="3"/><circle cx="24" cy="50" r="5" fill="#5b4a35"/><circle cx="40" cy="50" r="5" fill="#d8544f"/><circle cx="24" cy="66" r="5" fill="#5b4a35"/><circle cx="40" cy="66" r="5" fill="#5b4a35"/></svg>' },
+        { id: "hand-mirror", name: "銀の手鏡", type: "interval", intervalSec: 120, amount: 9,
+          desc: "裏に花の彫刻がある銀の手鏡。映る景色が、少しだけ明るく見える",
+          svg: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="38" rx="26" ry="30" fill="#dfeaf2" stroke="#9aa7b1" stroke-width="4"/><ellipse cx="50" cy="38" rx="18" ry="22" fill="#f4fafd"/><path d="M40 24l14 22M33 35l8 12" stroke="#c3d9e8" stroke-width="4" stroke-linecap="round"/><path d="M46 66h8l2 21a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="#9aa7b1" stroke="#78858f" stroke-width="2.5"/><circle cx="50" cy="76" r="2.6" fill="#78858f"/></svg>' },
+        { id: "prayer-beads", name: "木の数珠", type: "everyNTaps", n: 200, amount: 5,
+          desc: "手のひらで静かに数える木の数珠。木の実の香りがほのかに残る",
+          svg: '<svg viewBox="0 0 100 100"><g fill="#a9805a" stroke="#75552f" stroke-width="2"><circle cx="50" cy="13" r="7"/><circle cx="68" cy="19" r="7"/><circle cx="80" cy="33" r="7"/><circle cx="82" cy="51" r="7"/><circle cx="74" cy="67" r="7"/><circle cx="26" cy="67" r="7"/><circle cx="18" cy="51" r="7"/><circle cx="20" cy="33" r="7"/><circle cx="32" cy="19" r="7"/></g><circle cx="50" cy="78" r="8" fill="#8a6238" stroke="#75552f" stroke-width="2"/><path d="M50 86v7M45 88l-2 6M55 88l2 6" stroke="#b03a36" stroke-width="3" stroke-linecap="round" fill="none"/></svg>' },
+        { id: "marble", name: "ガラスのビー玉", type: "tapBonus", chance: 0.025, amount: 1,
+          desc: "中に渦巻き模様の入ったビー玉。転がすと、模様がくるくると回って見える",
+          svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#bfe6f5" stroke="#6fa8c9" stroke-width="3"/><path d="M30 62c10 4 14-6 24-4 12 2 12 12 22 8-6 10-18 14-28 10C38 73 32 68 30 62z" fill="#ff8fab" opacity="0.85"/><path d="M28 40c8-8 20-10 30-6-8 2-12 8-20 10-4 1-8-1-10-4z" fill="#7cc7a8" opacity="0.85"/><ellipse cx="38" cy="34" rx="9" ry="6" fill="#ffffff" opacity="0.85" transform="rotate(-24 38 34)"/></svg>' },
+        { id: "woven-basket", name: "編み籠", type: "everyNTaps", n: 120, amount: 3,
+          desc: "山菜採りに使う編み籠。持ち手の編み目に、作り手の癖が出ている",
+          svg: '<svg viewBox="0 0 100 100"><path d="M30 38a20 14 0 0 1 40 0" fill="none" stroke="#a97a3f" stroke-width="5"/><path d="M18 38h64l-6 44a8 8 0 0 1-8 7H32a8 8 0 0 1-8-7z" fill="#d9b06c" stroke="#a97a3f" stroke-width="3" stroke-linejoin="round"/><path d="M20 54h60M23 70h54M36 40l3 46M50 40v47M64 40l-3 46" stroke="#a97a3f" stroke-width="2.5" opacity="0.7" fill="none"/></svg>' },
+        { id: "old-coin", name: "穴あき古銭", type: "tapBonus", chance: 0.003, amount: 8,
+          desc: "真ん中に四角い穴の空いた古銭。どの国のものかは、もう誰にも判らない",
+          svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#e3c565" stroke="#b8933a" stroke-width="3"/><circle cx="50" cy="50" r="29" fill="none" stroke="#b8933a" stroke-width="2"/><rect x="40" y="40" width="20" height="20" fill="#241a10" stroke="#b8933a" stroke-width="2.5"/><path d="M50 25v7M50 68v7M25 50h7M68 50h7" stroke="#b8933a" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: "small-pot", name: "小さな鉄鍋", type: "interval", intervalSec: 240, amount: 18,
+          desc: "一人分の煮込みにちょうどいい鉄鍋。長年の煮汁が、内側に味を染み込ませている",
+          svg: '<svg viewBox="0 0 100 100"><path d="M31 31a24 11 0 0 1 38 0" fill="none" stroke="#4a5058" stroke-width="4"/><path d="M18 37h64v17c0 18-13 30-32 30S18 72 18 54z" fill="#6b7280" stroke="#454b54" stroke-width="3"/><ellipse cx="50" cy="37" rx="32" ry="7" fill="#9aa3ad" stroke="#454b54" stroke-width="2.5"/><circle cx="50" cy="34" r="4" fill="#454b54"/><path d="M15 45H7M85 45h8" stroke="#454b54" stroke-width="5" stroke-linecap="round"/><path d="M34 62c4 3 8 4 12 3" fill="none" stroke="#c3cad1" stroke-width="3.5" stroke-linecap="round"/></svg>' },
+        { id: "silver-needle", name: "銀の針", type: "tapBonus", chance: 0.006, amount: 4,
+          desc: "裁縫箱の底に眠っていた銀の針。糸を通すと、布がするりと滑っていく",
+          svg: '<svg viewBox="0 0 100 100"><path d="M22 78C34 52 54 30 82 16c3 14-2 26-12 36C58 65 40 74 22 78z" fill="#dfe6ec" stroke="#9aa7b1" stroke-width="3" stroke-linejoin="round"/><ellipse cx="71" cy="27" rx="4" ry="7" fill="#241a10" transform="rotate(38 71 27)"/><path d="M68 33c-7 12-19 19-32 21-10 2-16 8-18 16" fill="none" stroke="#d8544f" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { id: "whetstone", name: "仕上げ砥石", type: "interval", intervalSec: 280, amount: 21,
+          desc: "刃物の切れ味を蘇らせる砥石。水に濡らすと、石の目が静かに光る",
+          svg: '<svg viewBox="0 0 100 100"><rect x="12" y="34" width="76" height="34" rx="10" fill="#a8b6bd" stroke="#75858e" stroke-width="3"/><rect x="12" y="34" width="76" height="12" rx="6" fill="#c3d0d6"/><path d="M24 57c14-4 30-4 44 0" fill="none" stroke="#75858e" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/><rect x="8" y="68" width="84" height="10" rx="4" fill="#8a5a2b"/><path d="M70 13l1.8 4.6 4.6 1.8-4.6 1.8L70 25.8l-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#cfe0ea"/></svg>' },
+        { id: "travel-rope", name: "麻の縄", type: "everyNTaps", n: 40, amount: 1,
+          desc: "荷造りに欠かせない麻の縄。結び目ひとつで、旅の支度がぐっと捗る",
+          svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="46" r="30" fill="none" stroke="#c9a86a" stroke-width="11"/><circle cx="50" cy="46" r="30" fill="none" stroke="#a8834a" stroke-width="11" stroke-dasharray="6 7"/><circle cx="50" cy="46" r="16" fill="none" stroke="#c9a86a" stroke-width="9"/><path d="M66 68c6 6 8 12 7 20M60 72c4 6 5 12 3 18" fill="none" stroke="#a8834a" stroke-width="4" stroke-linecap="round"/></svg>' },
+        { id: "bamboo-flute", name: "竹の横笛", type: "tapBonus", chance: 0.008, amount: 3,
+          desc: "節の残る竹の横笛。吹くと、風の抜けるような澄んだ音がする",
+          svg: '<svg viewBox="0 0 100 100"><g transform="rotate(-18 50 50)"><rect x="6" y="42" width="88" height="16" rx="8" fill="#a8c686" stroke="#74975a" stroke-width="3"/><path d="M30 42v16M78 42v16" stroke="#74975a" stroke-width="3"/><circle cx="42" cy="50" r="3.2" fill="#4d6b3a"/><circle cx="54" cy="50" r="3.2" fill="#4d6b3a"/><circle cx="66" cy="50" r="3.2" fill="#4d6b3a"/><ellipse cx="18" cy="50" rx="3.5" ry="5" fill="#4d6b3a"/></g><path d="M82 74l1.6 4.2 4.2 1.6-4.2 1.6L82 85.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#cfe3b8"/></svg>' },
+        { id: "herb-pouch", name: "薬草の巾着", type: "everyNTaps", n: 240, amount: 6,
+          desc: "干した薬草を詰めた巾着袋。開けるたび、野山の香りがふわりと広がる",
+          svg: '<svg viewBox="0 0 100 100"><path d="M38 32C30 46 24 56 24 67c0 14 11 23 26 23s26-9 26-23c0-11-6-21-14-35z" fill="#7d9b5e" stroke="#57743c" stroke-width="3" stroke-linejoin="round"/><path d="M36 31h28" stroke="#57743c" stroke-width="5" stroke-linecap="round"/><path d="M50 31c0-8-4-14-10-18 0 8 3 14 10 18zM50 31c1-9 6-15 13-18 0 9-4 15-13 18z" fill="#8fae6d" stroke="#57743c" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 60c6 5 14 7 24 5" fill="none" stroke="#57743c" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/><path d="M42 36l-4 8M58 36l4 8" stroke="#b03a36" stroke-width="3" stroke-linecap="round" fill="none"/></svg>' },
+        { id: "river-stone", name: "川原の丸石", type: "everyNTaps", n: 160, amount: 4,
+          desc: "川の流れに磨かれた丸い石。手のひらに収まる重さが、ちょうどいい",
+          svg: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="34" ry="11" fill="#9aa7b1" stroke="#78858f" stroke-width="3"/><ellipse cx="50" cy="61" rx="26" ry="10" fill="#b4c0c9" stroke="#8b98a3" stroke-width="3"/><ellipse cx="50" cy="44" rx="18" ry="8" fill="#c9d3da" stroke="#9aa7b1" stroke-width="2.5"/><ellipse cx="50" cy="30" rx="11" ry="6" fill="#dfe6ec" stroke="#9aa7b1" stroke-width="2.5"/><path d="M15 14l1.6 4.2 4.2 1.6-4.2 1.6L15 25.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#eaf2f8"/></svg>' },
+        { id: "dew-bottle", name: "朝露の雫瓶", type: "interval", intervalSec: 360, amount: 27,
+          desc: "朝露を集めるための小さな瓶。夜明け前の草原でしか、満たすことができない",
+          svg: '<svg viewBox="0 0 100 100"><rect x="43" y="4" width="14" height="10" rx="3" fill="#7a4b21"/><path d="M40 14h20v8c8 5 13 13 13 25 0 20-10 33-23 33S27 67 27 47c0-12 5-20 13-25z" fill="#dceefb" stroke="#7fb0cc" stroke-width="3"/><path d="M50 38c6 8 9 12 9 17a9 9 0 1 1-18 0c0-5 3-9 9-17z" fill="#7cc7e8" stroke="#4a9ec4" stroke-width="2.5"/><path d="M84 64l1.6 4.2 4.2 1.6-4.2 1.6L84 75.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#a8dcf5"/></svg>' }
       ];
       function clickerItemById(itemId) {
         for (var i = 0; i < CLICKER_ITEMS.length; i++) {
@@ -2583,18 +2643,22 @@
         return item.n + "タップごとに愛の結晶 " + amountSuffix(item);
       }
       // -------------------------------------------------------------------
-      // Achievement artifacts (3). A separate family from the gacha
+      // Achievement artifacts (6). A separate family from the gacha
       // boosters above: they never drop from the gacha and are granted
       // automatically the moment their achievement condition is met
-      // (see checkAchievementArtifacts). Their effect is one no
-      // character passive or booster has — an automatic tap on a fixed
-      // interval. Each owned cursor keeps its own timer in the same
-      // per-effect progress map as the interval passives (key
-      // "achievement:<id>"), so its progress is saved and time only
-      // accrues while the page is open, exactly like the other
-      // time-based effects. All three cursors can be owned at once and
-      // each taps on its own interval. An automatic tap is resolved
-      // exactly like a manual one (see autoTap). As with the boosters,
+      // (see checkAchievementArtifacts). Their effects are ones no
+      // character passive or booster has. The three cursors (condition:
+      // lifetime tap total) perform an automatic tap on a fixed
+      // interval, resolved exactly like a manual one (see autoTap).
+      // The three collection artifacts (kind "collect"; condition: how
+      // many booster artifacts are owned, achievement artifacts not
+      // counted) add crystals on a fixed interval — owned count ×
+      // perItem, capped at cap. Each owned achievement artifact keeps
+      // its own timer in the same per-effect progress map as the
+      // interval passives (key "achievement:<id>"), so its progress is
+      // saved and time only accrues while the page is open, exactly
+      // like the other time-based effects. All six can be owned at
+      // once and each fires on its own interval. As with the boosters,
       // desc is flavour only: no numbers or intervals in it.
       // -------------------------------------------------------------------
       var ACHIEVEMENT_ARTIFACTS = [
@@ -2606,7 +2670,16 @@
           svg: '<svg viewBox="0 0 100 100"><path d="M31 5 31 82 46.5 65.5 56.5 89.5 68.5 85.5 58.5 61.5 80 61.5Z" fill="#cfc3ab" stroke="#8a7a5f" stroke-width="3" stroke-linejoin="round"/><path d="M39 33l9 7M43 54l7 5M36 66l6 4" stroke="#9a8a68" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>' },
         { id: "cursor-master", name: "達人カーソル", threshold: 100000, intervalSec: 5,
           desc: "黄金に輝くカーソル。その動きは、もはや目では追えない。",
-          svg: '<svg viewBox="0 0 100 100"><path d="M31 5 31 82 46.5 65.5 56.5 89.5 68.5 85.5 58.5 61.5 80 61.5Z" fill="#ffd94d" stroke="#b8862e" stroke-width="3" stroke-linejoin="round"/><path d="M85 6l1.9 4.9 4.9 1.9-4.9 1.9L85 19.6l-1.9-4.9-4.9-1.9 4.9-1.9z" fill="#fff3b0"/><path d="M13 58l1.5 3.9 3.9 1.5-3.9 1.5L13 68.8l-1.5-3.9-3.9-1.5 3.9-1.5z" fill="#ffe98a"/></svg>' }
+          svg: '<svg viewBox="0 0 100 100"><path d="M31 5 31 82 46.5 65.5 56.5 89.5 68.5 85.5 58.5 61.5 80 61.5Z" fill="#ffd94d" stroke="#b8862e" stroke-width="3" stroke-linejoin="round"/><path d="M85 6l1.9 4.9 4.9 1.9-4.9 1.9L85 19.6l-1.9-4.9-4.9-1.9 4.9-1.9z" fill="#fff3b0"/><path d="M13 58l1.5 3.9 3.9 1.5-3.9 1.5L13 68.8l-1.5-3.9-3.9-1.5 3.9-1.5z" fill="#ffe98a"/></svg>' },
+        { id: "collector-glasses", name: "収集家の眼鏡", kind: "collect", collectThreshold: 10, intervalSec: 60, perItem: 2, cap: 40,
+          desc: "集めた品々を眺めるための眼鏡。レンズ越しに見ると、どの品も少し自慢げに見える。",
+          svg: '<svg viewBox="0 0 100 100"><circle cx="30" cy="56" r="17" fill="#dceefb" fill-opacity="0.55" stroke="#5b6670" stroke-width="4"/><circle cx="70" cy="56" r="17" fill="#dceefb" fill-opacity="0.55" stroke="#5b6670" stroke-width="4"/><path d="M47 52c2-2 4-2 6 0M13 50 4 34M87 50l9-16" fill="none" stroke="#5b6670" stroke-width="4" stroke-linecap="round"/><path d="M22 48l10 14M60 44l8 10" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/></svg>' },
+        { id: "collector-proof", name: "大収集家の証", kind: "collect", collectThreshold: 50, intervalSec: 30, perItem: 2, cap: 200,
+          desc: "たくさんの品を集めた者だけに贈られる証。胸に着けると、ずっしりと重い。",
+          svg: '<svg viewBox="0 0 100 100"><path d="M34 4h14l6 26H40z" fill="#d8544f"/><path d="M66 4H52l-6 26h14z" fill="#5b7a99"/><circle cx="50" cy="58" r="30" fill="#f2c14e" stroke="#c9962e" stroke-width="3.5"/><circle cx="50" cy="58" r="21" fill="none" stroke="#c9962e" stroke-width="2.5"/><path d="M50 44l4.2 9.4 10.3 1.2-7.6 7 2.1 10.1L50 66.6l-9 5.1 2.1-10.1-7.6-7 10.3-1.2z" fill="#ffe98a" stroke="#c9962e" stroke-width="2" stroke-linejoin="round"/></svg>' },
+        { id: "collector-legend", name: "伝説の収集家", kind: "collect", collectThreshold: 100, intervalSec: 10, perItem: 2, cap: 400,
+          desc: "集め尽くした者の頭上に輝く冠。その光は、品々への愛の深さだという。",
+          svg: '<svg viewBox="0 0 100 100"><path d="M14 74 8 32l24 16L50 22l18 26 24-16-6 42z" fill="#ffd94d" stroke="#c9962e" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="74" width="72" height="12" rx="4" fill="#f2c14e" stroke="#c9962e" stroke-width="3"/><circle cx="50" cy="52" r="6" fill="#e7548a" stroke="#c23a6e" stroke-width="2"/><circle cx="28" cy="62" r="4.5" fill="#7cc7e8" stroke="#4a9ec4" stroke-width="1.8"/><circle cx="72" cy="62" r="4.5" fill="#7cc7e8" stroke="#4a9ec4" stroke-width="1.8"/><circle cx="50" cy="19" r="5" fill="#ffd94d" stroke="#c9962e" stroke-width="2.5"/></svg>' }
       ];
       function achievementArtifactById(artifactId) {
         for (var i = 0; i < ACHIEVEMENT_ARTIFACTS.length; i++) {
@@ -2618,7 +2691,25 @@
         return state.achievementArtifacts.indexOf(artifactId) >= 0;
       }
       function achievementEffectText(artifact) {
+        if (artifact.kind === "collect") {
+          return artifact.intervalSec + "秒ごとに所持アーティファクト数×" + artifact.perItem + "（最大+" + artifact.cap + "）";
+        }
         return artifact.intervalSec + "秒ごとに自動で1タップ";
+      }
+      // Whether an achievement artifact's grant condition is met right
+      // now: cursors look at the lifetime tap total, collection
+      // artifacts at how many booster artifacts are owned (achievement
+      // artifacts themselves are not counted).
+      function achievementConditionMet(artifact) {
+        if (artifact.kind === "collect") return state.clickerItems.length >= artifact.collectThreshold;
+        return state.totalTaps >= artifact.threshold;
+      }
+      // The condition as one noun phrase, shared by the codex's
+      // unowned row ("達成条件：…") and the acquisition popup
+      // ("…を達成した").
+      function achievementConditionText(artifact) {
+        if (artifact.kind === "collect") return "アーティファクト所持数" + artifact.collectThreshold + "個";
+        return "累計タップ" + commaNum(artifact.threshold) + "回";
       }
       function commaNum(n) {
         return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -3377,6 +3468,10 @@
         writeLocalState();
         syncApplyingRemote = false;
         render();
+        // The applied save may already meet an achievement condition
+        // (e.g. a collection artifact unlocked by its booster count);
+        // grant it and keep the grant in the local copy.
+        if (checkAchievementArtifacts()) writeLocalState();
       }
       // Pull once and reconcile: remote newer -> apply it locally; local
       // newer -> push; no remote save yet (404) -> push the local save as
@@ -3630,6 +3725,12 @@
         });
       }
       resetPassiveTimersFromState();
+      // Grant any achievement artifact whose condition the loaded
+      // save already meets (e.g. the collection achievements on a save
+      // written before they existed) and persist the grant locally.
+      // The grant re-derives from the save's own numbers, so a remote
+      // save applied later simply re-checks against its numbers.
+      if (checkAchievementArtifacts()) writeLocalState();
       // Mirror the live timers into the save (dropping effects that
       // are back at 0) and write it to local storage. This is a
       // local-only write: it must not bump updatedAt or schedule a
@@ -4454,7 +4555,7 @@
           return (
             '<div class="relic-row unowned"><span class="r-icon">' + a.svg + '</span><span class="r-meta">' +
             '<p class="r-name">' + esc(a.name) + achievementTagHTML() + "</p>" +
-            '<p class="r-effect">達成条件：累計タップ' + commaNum(a.threshold) + "回</p>" +
+            '<p class="r-effect">達成条件：' + esc(achievementConditionText(a)) + "</p>" +
             '<p class="r-desc">実績を達成すると、自動で手に入る。</p></span></div>'
           );
         }).join("");
@@ -4490,7 +4591,7 @@
           "実績達成！「" + achievementInfo.name + "」を手に入れた！";
         $("achievement-art").innerHTML = achievementInfo.svg;
         $("achievement-desc").innerHTML =
-          "累計タップ" + commaNum(achievementInfo.threshold) + "回を達成した。<br />" +
+          esc(achievementConditionText(achievementInfo)) + "を達成した。<br />" +
           "実績アーティファクト「" + esc(achievementInfo.name) + "」が有効になった。<br />" +
           "効果：" + esc(achievementEffectText(achievementInfo)) + "<br />" +
           esc(achievementInfo.desc);
@@ -4788,13 +4889,17 @@
         state.totalTaps += 1;
         checkAchievementArtifacts();
       }
-      // Grant every achievement artifact whose condition the lifetime
-      // tap total has reached. Grants are automatic — never from the
-      // gacha — and each one queues its acquisition popup.
+      // Grant every achievement artifact whose condition is met right
+      // now (lifetime taps for the cursors, owned booster count for
+      // the collection artifacts — see achievementConditionMet).
+      // Grants are automatic — never from the gacha — and each one
+      // queues its acquisition popup. Returns true when at least one
+      // grant landed, so callers that run outside a tap/gacha flow
+      // (game load, remote save apply) can persist the grant.
       function checkAchievementArtifacts() {
         var granted = false;
         ACHIEVEMENT_ARTIFACTS.forEach(function (a) {
-          if (!ownsAchievementArtifact(a.id) && state.totalTaps >= a.threshold) {
+          if (!ownsAchievementArtifact(a.id) && achievementConditionMet(a)) {
             state.achievementArtifacts.push(a.id);
             achievementQueue.push(a);
             granted = true;
@@ -4804,6 +4909,7 @@
           achievementInfo = achievementQueue.shift();
           renderAchievement();
         }
+        return granted;
       }
       // One automatic tap fired by an achievement cursor. It counts
       // exactly like a manual tap — base gain, every tap effect's
@@ -4918,6 +5024,8 @@
         if (pool.length) {
           var relic = pool[Math.floor(Math.random() * pool.length)];
           state.clickerItems.push(relic.id);
+          // The new booster may complete a collection achievement.
+          checkAchievementArtifacts();
           return { kind: "relic", item: relic };
         }
         return rollAffectionItem();
@@ -5090,9 +5198,11 @@
       // each on its own individual timer. Owned clicker booster items
       // with an interval effect tick on the same clock, likewise
       // individually; gains that land on the same second add into one
-      // gain. Owned achievement cursors tick on the same clock too,
-      // each on its own timer, and a fired cursor performs an
-      // automatic tap instead of adding a fixed amount. After each
+      // gain. Owned achievement artifacts tick on the same clock too,
+      // each on its own timer: a fired cursor performs an automatic
+      // tap instead of adding a fixed amount, while a fired collection
+      // artifact adds its count-scaled, capped amount to the gain.
+      // After each
       // tick the timers' progress is saved (see
       // persistIntervalProgress), so closing the page keeps every
       // effect's progress and reopening resumes counting from it;
@@ -5129,7 +5239,14 @@
           ticked = true;
           if (passiveTimers[key] >= a.intervalSec) {
             passiveTimers[key] = 0;
-            autoTap();
+            if (a.kind === "collect") {
+              // Collection artifacts pay out crystals scaled by the
+              // owned booster count (achievement artifacts excluded),
+              // capped per artifact.
+              gained += Math.min(state.clickerItems.length * a.perItem, a.cap);
+            } else {
+              autoTap();
+            }
           }
         });
         if (ticked) persistIntervalProgress();
